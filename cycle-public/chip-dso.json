@@ -399,10 +399,7 @@
       "error": "HTTP Error 403: Forbidden",
       "latestPeriod": "2026-10-25",
       "issuerUrl": "https://investor.nvidia.com/financial-info/financial-reports/",
-      "issuerLatestPeriod": "2026-10-25",
-      "webCheckedAt": "2026-12-01T01:08:00Z",
-      "issuerReviewUrl": "https://investor.nvidia.com/financial-info/financial-reports/",
-      "issuerReviewStatus": "no_newer_period_found"
+      "issuerLatestPeriod": "2026-10-25"
     },
     {
       "entityId": "AMD",
@@ -410,10 +407,7 @@
       "status": "partial",
       "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000002488.json",
       "error": "HTTP Error 403: Forbidden",
-      "latestPeriod": "2026-09-26",
-      "webCheckedAt": "2026-12-01T01:08:00Z",
-      "issuerReviewUrl": "https://ir.amd.com/financial-information/financial-results",
-      "issuerReviewStatus": "no_newer_period_found"
+      "latestPeriod": "2026-09-26"
     },
     {
       "entityId": "AVGO",
@@ -421,10 +415,7 @@
       "status": "partial",
       "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json",
       "error": "HTTP Error 403: Forbidden",
-      "latestPeriod": "2026-08-02",
-      "webCheckedAt": "2026-12-01T01:08:00Z",
-      "issuerReviewUrl": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announce-fourth-quarter-and-fiscal-year-2026",
-      "issuerReviewStatus": "no_newer_period_found"
+      "latestPeriod": "2026-08-02"
     },
     {
       "entityId": "MRVL",
@@ -432,10 +423,7 @@
       "status": "partial",
       "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001835632.json",
       "error": "HTTP Error 403: Forbidden",
-      "latestPeriod": "2026-08-01",
-      "webCheckedAt": "2026-12-01T01:08:00Z",
-      "issuerReviewUrl": "https://investor.marvell.com/news-events/press-releases/detail/1041/marvell-technology-inc-announces-conference-call-to-review-third-quarter-of-fiscal-year-2027-financial-results",
-      "issuerReviewStatus": "no_newer_period_found"
+      "latestPeriod": "2026-08-01"
     },
     {
       "entityId": "INTC",
@@ -443,10 +431,7 @@
       "status": "partial",
       "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000050863.json",
       "error": "HTTP Error 403: Forbidden",
-      "latestPeriod": "2026-09-26",
-      "webCheckedAt": "2026-12-01T01:08:00Z",
-      "issuerReviewUrl": "https://www.intc.com/financial-info/financial-results",
-      "issuerReviewStatus": "no_newer_period_found"
+      "latestPeriod": "2026-09-26"
     }
   ]
 }
