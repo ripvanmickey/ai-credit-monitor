@@ -145,5 +145,13 @@
   "ChosunBiz引述ICE Data Services，11月25日NVIDIA五年期CDS盘中达147.27bp；同日报道CoreWeave达1534bp。报道同时提到NVIDIA评级被列入负面观察。各供应商媒体点位分开展示，不转换预付款或违约概率。": {
     "en": "ChosunBiz cites ICE Data Services for NVIDIA five-year CDS at 147.27bp intraday on Nov 25 and reports CoreWeave at 1534bp. It also reports NVIDIA was placed on CreditWatch Negative. Provider-specific media points are kept separate; no upfront-price or default-probability conversion.",
     "ja": "ChosunBizはICE Data Servicesを引用し、11月25日日中のNVIDIAの5年CDSを147.27bp、CoreWeaveを1534bpと報道。NVIDIAの信用格付けのネガティブ・ウォッチ入りにも言及。供給元別の報道値を区別し、前払いや破綻確率から変換していません。"
+  },
+  "已核验全部16家公司，目标美股收盘日为2026-11-30。补齐QQQ与SPY收盘行情，五组行情及抄底、底背离计算覆盖11月30日。新增8条公开CDS历史日线，六个公开日线来源最新均为11月26日，仍滞后于目标日。公开报道检索未取得可核验的新媒体数值；DTCC已单独核验91/91份文件至11月30日。保留各来源实际报价日，不将检查时间当成报价日期。": {
+    "en": "All 16 issuers checked for US close 2026-11-30. Completed QQQ and SPY closes; all five price histories and timing/divergence calculations cover Nov 30. Added eight public CDS history rows. All six public daily sources end on Nov 26 and still lag the target date. Public-report searches yielded no verifiable new media quote; DTCC separately checked 91/91 files through Nov 30. Actual quote dates are retained, distinct from check times.",
+    "ja": "米国終値2026-11-30を対象に全16社を確認。QQQ・SPYの終値を補完し、5系列の株価と押し目買い・ダイバージェンス計算は11月30日まで。公開CDS日次データを8件追加。6つの日次ソースはいずれも11月26日までで対象日より遅れています。公開報道検索では検証可能な新しい報道値は取得できず、DTCCは30日まで91/91ファイルを別途確認。確認時刻と実際の観測日は区別しています。"
+  },
+  "同规格日线新增行已按完整OHLC及历史重叠核验；最新为11月26日，尚未取得目标日数据。": {
+    "en": "New matching daily rows verified with complete OHLC and historical overlap; latest Nov 26, target-day data not obtained.",
+    "ja": "同一仕様の日次行を完全なOHLCと過去データの重複で確認。最新は11月26日で対象日分は未取得。"
   }
 }
