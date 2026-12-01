@@ -153,5 +153,25 @@
   "同规格日线新增行已按完整OHLC及历史重叠核验；最新为11月26日，尚未取得目标日数据。": {
     "en": "New matching daily rows verified with complete OHLC and historical overlap; latest Nov 26, target-day data not obtained.",
     "ja": "同一仕様の日次行を完全なOHLCと過去データの重複で確認。最新は11月26日で対象日分は未取得。"
+  },
+  "已核验全部16家公司，目标美股收盘日为2026-12-01。五组行情及抄底、底背离指标均覆盖12月1日。新增六条11月27日公开CDS日线；公开日线仍滞后，报道检索未取得可核验的新媒体数值。DTCC已请求检查至12月1日，取得91/92份文件；缺失文件未补齐，不能将旧窗口结果当作当日无成交。另补入Marvell 12月1日发布的FY27 Q3财报，季度截至10月31日。": {
+    "en": "All 16 issuers checked for US close 2026-12-01. All five price histories and timing/divergence calculations cover Dec 1. Added six public CDS daily rows dated Nov 27; daily sources still lag, and no verifiable new media quote was obtained in the report search. DTCC requested through Dec 1 with 91/92 files available; the missing file prevents treating prior-window results as zero trades today. Added Marvell FY27 Q3 results released Dec 1, for the quarter ended Oct 31.",
+    "ja": "米国終値2026-12-01を対象に全16社を確認。5系列の株価と押し目買い・ダイバージェンス指標は12月1日まで。11月27日付の公開CDS日次データを6件追加。日次ソースは遅れており、公開報道検索では検証可能な新しい報道値は未取得。DTCCは12月1日までの92ファイル中91件を取得。不足があるため過去の結果を当日の取引ゼロとは扱いません。12月1日発表のMarvell FY27 Q3（10月31日締め）も追加。"
+  },
+  "已核验并追加11月27日同规格日线；来源仍滞后于目标日，DTCC文件覆盖不完整。": {
+    "en": "Verified and appended the matching Nov 27 daily row; the source still lags the target date and DTCC file coverage is incomplete.",
+    "ja": "同一仕様の11月27日日次行を検証して追加。対象日より遅れておりDTCCファイルにも不足があります。"
+  },
+  "本轮已检索公开报道，未取得可核验的新媒体数值；DTCC请求窗口已更新，但文件覆盖不完整，不据此认定当日零成交。": {
+    "en": "Public reports searched without obtaining a verifiable new media quote. The DTCC request window was updated but files are incomplete; no conclusion of zero trades today.",
+    "ja": "公開報道を検索しましたが検証可能な新しい報道値は未取得。DTCCの対象期間は更新しましたがファイルに不足があり、当日の取引ゼロとは判断しません。"
+  },
+  "ICE检索显示11月30日合约结算价格98.5587，属于100bp票息合约价格，未转换为CDS利差；完整可比报价仍不可用。": {
+    "en": "ICE search exposes a Nov 30 settlement price of 98.5587 for a 100bp-coupon contract. It was not converted to a CDS spread; a full comparable quote remains unavailable.",
+    "ja": "ICE検索の11月30日決済価格98.5587は100bpクーポン契約の価格。CDSスプレッドに換算せず、完全な比較可能な気配値は未取得。"
+  },
+  "Marvell FY27 Q3单季度GAAP经营现金流7.755亿美元／净利润6.931亿美元，按同季度计算；未用九个月累计。平均应收DSO为重建值，不能当作公司披露DSO。": {
+    "en": "Marvell FY27 Q3 single-quarter GAAP operating cash flow of $775.5m divided by net income of $693.1m. Nine-month cumulative values are excluded. Average-receivables DSO is reconstructed, not issuer-reported DSO.",
+    "ja": "Marvell FY27 Q3単独四半期のGAAP営業CF775.5百万ドル÷純利益693.1百万ドル。9か月累計は不使用。平均売掛金DSOは再計算値で会社開示DSOではありません。"
   }
 }

@@ -311,6 +311,27 @@
             "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000025/0001835632-26-000025-index.html",
             "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000019/0001835632-26-000019-index.html"
           ]
+        },
+        {
+          "asOf": "2026-10-31",
+          "start": "2026-08-02",
+          "days": 91,
+          "revenue": 3155.2,
+          "openingAR": 2218.4,
+          "closingAR": 2313.3,
+          "dso": 65.3500095081136,
+          "endDso": 66.71852814401623,
+          "publishedAt": "2026-12-01",
+          "derivedRevenue": false,
+          "sourceUrls": [
+            "https://investor.marvell.com/_assets/_018545e8d5ce3e9183d9c8070057bf05/marvell/news/2026-12-01_Marvell_Technology_Inc_Reports_Third_Quarter_of_1045.pdf",
+            "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000025/0001835632-26-000025-index.html"
+          ],
+          "sourceType": "issuer_earnings_release",
+          "verifiedAt": "2026-12-01",
+          "operatingCashFlow": 775.5,
+          "netIncome": 693.1,
+          "cashConversionRatio": 1.1188861636127543
         }
       ],
       "checkedAt": "2026-12-01"
@@ -423,7 +444,11 @@
       "status": "partial",
       "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001835632.json",
       "error": "HTTP Error 403: Forbidden",
-      "latestPeriod": "2026-08-01"
+      "latestPeriod": "2026-10-31",
+      "issuerLatestPeriod": "2026-10-31",
+      "issuerUrl": "https://investor.marvell.com/_assets/_018545e8d5ce3e9183d9c8070057bf05/marvell/news/2026-12-01_Marvell_Technology_Inc_Reports_Third_Quarter_of_1045.pdf",
+      "webCheckedAt": "2026-12-01T23:27:03Z",
+      "issuerReviewStatus": "new_period_verified"
     },
     {
       "entityId": "INTC",

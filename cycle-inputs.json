@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-11-26T03:33:05.421282+00:00",
+  "checkedAt": "2026-12-01T23:27:03Z",
   "observations": [
     {
       "id": "nvda-dso-fy27q1",
@@ -85,6 +85,20 @@
       "method": "issuer_reported",
       "asOf": "2026-10-25",
       "publishedAt": "2026-11-17"
+    },
+    {
+      "id": "mrvl-ocf-net-income-fy27q3",
+      "metric": "ocf_net_income",
+      "seriesKey": "MRVL:gaap-ocf-net-income",
+      "value": 1.1188861636127543,
+      "unit": "ratio",
+      "sourceUrl": "https://investor.marvell.com/_assets/_018545e8d5ce3e9183d9c8070057bf05/marvell/news/2026-12-01_Marvell_Technology_Inc_Reports_Third_Quarter_of_1045.pdf",
+      "sourceTitle": "Marvell FY27 Q3 earnings release · GAAP quarterly cash flow and net income",
+      "note": "Marvell FY27 Q3单季度GAAP经营现金流7.755亿美元／净利润6.931亿美元，按同季度计算；未用九个月累计。平均应收DSO为重建值，不能当作公司披露DSO。",
+      "entityId": "MRVL",
+      "method": "issuer_reported",
+      "asOf": "2026-10-31",
+      "publishedAt": "2026-12-01"
     }
   ],
   "leading": [
