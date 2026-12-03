@@ -173,5 +173,29 @@
   "Marvell FY27 Q3单季度GAAP经营现金流7.755亿美元／净利润6.931亿美元，按同季度计算；未用九个月累计。平均应收DSO为重建值，不能当作公司披露DSO。": {
     "en": "Marvell FY27 Q3 single-quarter GAAP operating cash flow of $775.5m divided by net income of $693.1m. Nine-month cumulative values are excluded. Average-receivables DSO is reconstructed, not issuer-reported DSO.",
     "ja": "Marvell FY27 Q3単独四半期のGAAP営業CF775.5百万ドル÷純利益693.1百万ドル。9か月累計は不使用。平均売掛金DSOは再計算値で会社開示DSOではありません。"
+  },
+  "已核验全部16家公司，目标美股收盘日为2026-12-02。五组行情及抄底、底背离指标覆盖12月2日。新增六条11月30日公开CDS日线，来源仍滞后于目标日；报道检索未取得可核验的新媒体数值。DTCC已请求检查至12月2日，取得92/93份文件；缺失文件未补齐，不能将旧窗口结果认定为目标日零成交。财报检查保留原始发布日期和已核验数据。": {
+    "en": "All 16 issuers checked for US close 2026-12-02. All five price histories and timing/divergence indicators cover Dec 2. Added six public CDS daily rows dated Nov 30; sources still lag the target date. Report searches yielded no verifiable new media quote. DTCC requested through Dec 2 with 92/93 files available; the missing file prevents interpreting prior-window results as zero trades on the target date. Financial checks retain original publication dates and verified data.",
+    "ja": "米国終値2026-12-02を対象に全16社を確認。5系列の株価と押し目買い・ダイバージェンス指標は12月2日まで。11月30日付の公開CDS日次行を6件追加。対象日より遅れており、報道検索では検証可能な新しい報道値は未取得。DTCCは12月2日まで93ファイル中92件を取得。不足のため過去の結果を対象日の取引ゼロとは扱いません。財務データは元の発表日と検証済み数値を維持。"
+  },
+  "同规格11月30日日线已通过完整OHLC及11月27日重叠值核验；来源仍滞后，DTCC文件未完全取得。": {
+    "en": "Matching Nov 30 daily row verified with complete OHLC and Nov 27 overlap; source still lags and DTCC files are incomplete.",
+    "ja": "同一仕様の11月30日日次行を完全なOHLCと11月27日の重複値で確認。ソースは遅れておりDTCCにも不足があります。"
+  },
+  "ICE公开检索显示12月1日Equinix的100bp票息合约结算价格98.5519；这是合约价格，未转换成CDS利差，未取得可比的新利差报价。": {
+    "en": "ICE public search shows an Equinix Dec 1 settlement price of 98.5519 for a 100bp-coupon contract. This is a contract price, not converted to a CDS spread; no comparable new spread quote obtained.",
+    "ja": "ICE公開検索のEquinixの12月1日決済価格98.5519は100bpクーポン契約の価格。CDSスプレッドには換算せず、比較可能な新しいスプレッドは未取得。"
+  },
+  "同规格11月30日日线已通过完整OHLC及11月27日重叠值核验；来源仍滞后。DTCC已补齐至12月2日的93/93份文件。": {
+    "en": "The Nov 30 daily row passed full OHLC and Nov 27 overlap checks; the source still lags. All 93/93 DTCC files through Dec 2 are now available.",
+    "ja": "11月30日の日次値はOHLC全項目と11月27日の重複値を照合済みです。日次ソースは引き続き遅延しています。12月2日までのDTCCファイル93/93件を取得しました。"
+  },
+  "本轮已检索公开报道，未取得可核验的新媒体数值；DTCC已补齐至12月2日的93/93份文件，成交样本与媒体报价分开显示。": {
+    "en": "Public reports were searched without obtaining a verifiable new media quote. All 93/93 DTCC files through Dec 2 are available; trade samples are displayed separately from media quotes.",
+    "ja": "公開報道を検索しましたが、検証可能な新たな報道数値は得られませんでした。12月2日までのDTCCファイル93/93件を取得済みで、取引サンプルは報道値と区別して表示します。"
+  },
+  "已核验全部16家公司，目标美股收盘日为2026-12-02。五组行情及抄底、底背离指标覆盖12月2日。新增六条11月30日公开CDS日线，来源仍滞后于目标日；报道检索未取得可核验的新媒体数值。DTCC现已补齐至12月2日的93/93份文件，成交样本与连续日线、媒体报价分开显示。财报保留已核验数据及原始发布日期。": {
+    "en": "All 16 issuers were checked for US close 2026-12-02. All five market histories and the derived dip-buying and divergence indicators cover Dec 2. Six verified Nov 30 public CDS daily rows were added; daily sources still lag the target session. Public-report searches yielded no verifiable new media quote. All 93/93 DTCC files through Dec 2 are now available; trade samples are kept separate from daily and media quotes. Verified financial data and original publication dates are retained.",
+    "ja": "米国2026年12月2日終値を対象に全16社を確認しました。5系列の市場データと押し目買い・ダイバージェンス指標は12月2日まで反映しています。11月30日の公開CDS日次値6件を追加しましたが、日次ソースは対象日より遅延しています。公開報道の検索では検証可能な新たな報道数値は得られませんでした。12月2日までのDTCCファイル93/93件を取得済みです。取引サンプルは日次値・報道値と区別して表示します。検証済み財務データと当初の公表日を保持しています。"
   }
 }
