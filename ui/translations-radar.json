@@ -229,5 +229,29 @@
   "全部16家公司已完成2026-12-03目标收盘日的公开来源核验。五组行情及抄底、底背离指标覆盖12月3日。新增六条12月1日公开CDS日线，日线来源仍滞后；新增Reuters融资风险分析，未把债券利差当作CDS报价。DTCC取得93/94份文件，最新请求日文件尚缺，不据此认定当日零成交。财报保留已核验数据及原始发布日期。": {
     "en": "All 16 issuers were checked against public sources for US close 2026-12-03. All five market histories and derived dip-buying and divergence indicators cover Dec 3. Six verified Dec 1 CDS daily rows were added; daily sources still lag. Reuters financing-risk analysis was added without treating bond spreads as CDS quotes. DTCC supplied 93/94 files; the latest requested day's file is missing, so zero trading cannot be inferred. Verified financial data and original publication dates are retained.",
     "ja": "米国2026年12月3日終値を対象に全16社の公開ソースを確認しました。5系列の市場データと押し目買い・ダイバージェンス指標は12月3日まで反映しています。12月1日のCDS日次値6件を追加しましたが、日次ソースは遅延しています。Reutersの融資リスク分析を追加し、債券スプレッドをCDS値と混同していません。DTCCは93/94件取得で最新要求日のファイルが未取得のため、当日の取引ゼロとは判断できません。検証済み財務データと元の公表日を保持しています。"
+  },
+  "12月3日收盘行情及抄底、底背离指标已发布；16家公司公开CDS来源已完成本轮核验，公开日线最新为12月1日。DTCC现已补齐至12月3日的94/94份文件，成交样本与日线、媒体报价分开显示。来源仍滞后，不把检查日当作报价日。": {
+    "en": "Dec 3 market closes and derived dip-buying and divergence indicators have been published. Public CDS sources for all 16 issuers were checked this cycle; the latest verified public daily rows are dated Dec 1. All 94/94 DTCC files through Dec 3 are now available. Trade samples are displayed separately from daily and media quotes. Daily sources still lag; check dates are not quote dates.",
+    "ja": "12月3日の終値と押し目買い・ダイバージェンス指標は公開済みです。全16社の公開CDSソースは今サイクルで確認済みで、検証済みの最新公開日次値は12月1日です。12月3日までのDTCCファイル94/94件を取得しました。取引サンプルは日次値・報道値と区別して表示します。日次ソースは遅延しており、確認日を提示日として扱いません。"
+  },
+  "DTCC已补齐至12月3日的94/94份文件；成交样本单列。": {
+    "en": "All 94/94 DTCC files through Dec 3 are available; trade samples are kept separate.",
+    "ja": "12月3日までのDTCCファイル94/94件を取得済みです。取引サンプルは別表示します。"
+  },
+  "同规格12月1日日线已通过完整OHLC及11月30日重叠值核验；来源仍滞后于目标收盘日。 Reuters 12月2日分析新增融资结构风险信息；债券利差和收益率不作为CDS报价。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。": {
+    "en": "The Dec 1 daily row passed full OHLC and Nov 30 overlap checks; the source still lags the target close. Reuters' Dec 2 analysis adds financing-structure risk context; bond spreads and yields are not recorded as CDS quotes. All 94/94 DTCC files through Dec 3 are available; trade samples are kept separate.",
+    "ja": "12月1日の日次値はOHLC全項目と11月30日の重複値を照合済みですが、対象終値日より遅延しています。 Reutersの12月2日分析を融資構造のリスク情報として追加しました。債券スプレッド・利回りはCDS値として登録しません。 12月3日までのDTCCファイル94/94件を取得済みです。取引サンプルは別表示します。"
+  },
+  "已检索本轮公开报道，未取得可核验的新媒体CDS数值；保留原始报价日。 Reuters 12月2日分析新增融资结构风险信息；债券利差和收益率不作为CDS报价。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。": {
+    "en": "Public reports were searched without obtaining a verifiable new media CDS quote. Original quote dates are retained.  Reuters' Dec 2 analysis adds financing-structure risk context; bond spreads and yields are not recorded as CDS quotes. All 94/94 DTCC files through Dec 3 are available; trade samples are kept separate.",
+    "ja": "公開報道を検索しましたが、検証可能な新たな報道CDS値は得られませんでした。元の提示日を保持しています。 Reutersの12月2日分析を融資構造のリスク情報として追加しました。債券スプレッド・利回りはCDS値として登録しません。 12月3日までのDTCCファイル94/94件を取得済みです。取引サンプルは別表示します。"
+  },
+  "已检索本轮公开报道，未取得可核验的新媒体CDS数值；保留原始报价日。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。": {
+    "en": "Public reports were searched without obtaining a verifiable new media CDS quote. Original quote dates are retained.  All 94/94 DTCC files through Dec 3 are available; trade samples are kept separate.",
+    "ja": "公開報道を検索しましたが、検証可能な新たな報道CDS値は得られませんでした。元の提示日を保持しています。 12月3日までのDTCCファイル94/94件を取得済みです。取引サンプルは別表示します。"
+  },
+  "同规格12月1日日线已通过完整OHLC及11月30日重叠值核验；来源仍滞后于目标收盘日。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。": {
+    "en": "The Dec 1 daily row passed full OHLC and Nov 30 overlap checks; the source still lags the target close. All 94/94 DTCC files through Dec 3 are available; trade samples are kept separate.",
+    "ja": "12月1日の日次値はOHLC全項目と11月30日の重複値を照合済みですが、対象終値日より遅延しています。 12月3日までのDTCCファイル94/94件を取得済みです。取引サンプルは別表示します。"
   }
 }
