@@ -1,5 +1,5 @@
 {
-  "checkedOn": "2026-12-05",
+  "checkedOn": "2026-12-07",
   "sources": {
     "board": [
       "DRAMeXchange",
@@ -768,10 +768,10 @@
       "spec": "512Gb TLC (Wafer Spot)",
       "unit": "waferQuote",
       "kind": "quote",
-      "date": "2026-11-23",
+      "date": "2026-11-30",
       "time": "14:40",
-      "value": 13.786,
-      "change": -3.18,
+      "value": 12.659,
+      "change": -8.18,
       "changePeriod": "weekly",
       "source": "board",
       "featured": true
@@ -781,10 +781,10 @@
       "spec": "256Gb TLC (Wafer Spot)",
       "unit": "waferQuote",
       "kind": "quote",
-      "date": "2026-11-23",
+      "date": "2026-11-30",
       "time": "14:40",
-      "value": 18.142,
-      "change": 0.0,
+      "value": 16.646,
+      "change": -8.25,
       "changePeriod": "weekly",
       "source": "board"
     },
@@ -4475,6 +4475,24 @@
       "date": "2026-12-03",
       "time": "18:10",
       "value": 41.196,
+      "source": "board"
+    },
+    {
+      "product": "NAND",
+      "spec": "512Gb TLC (Wafer Spot)",
+      "unit": "waferQuote",
+      "date": "2026-11-23",
+      "time": "14:40",
+      "value": 13.786,
+      "source": "board"
+    },
+    {
+      "product": "NAND",
+      "spec": "256Gb TLC (Wafer Spot)",
+      "unit": "waferQuote",
+      "date": "2026-11-23",
+      "time": "14:40",
+      "value": 18.142,
       "source": "board"
     }
   ],
