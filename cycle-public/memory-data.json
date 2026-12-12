@@ -1,5 +1,5 @@
 {
-  "checkedOn": "2026-12-11",
+  "checkedOn": "2026-12-12",
   "sources": {
     "board": [
       "DRAMeXchange",
@@ -794,9 +794,9 @@
       "unit": "chip",
       "kind": "quote",
       "date": "2026-12-11",
-      "time": "11:00",
-      "value": 55.0,
-      "change": -1.49,
+      "time": "18:10",
+      "value": 54.833,
+      "change": -1.79,
       "changePeriod": "session",
       "source": "board",
       "featured": true
@@ -807,7 +807,7 @@
       "unit": "chip",
       "kind": "quote",
       "date": "2026-12-11",
-      "time": "11:00",
+      "time": "18:10",
       "value": 70.625,
       "change": -1.4,
       "changePeriod": "session",
@@ -819,7 +819,7 @@
       "unit": "chip",
       "kind": "quote",
       "date": "2026-12-11",
-      "time": "11:00",
+      "time": "18:10",
       "value": 40.321,
       "change": -0.7,
       "changePeriod": "session",
