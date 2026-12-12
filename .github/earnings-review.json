@@ -16,11 +16,15 @@
         "sourceUrls": [
           "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx",
           "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm",
-          "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.html"
+          "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.html",
+          "https://s201.q4cdn.com/141608511/files/content_files/5ee35d28-005e-4c9f-81b8-f84d23cec374.pdf"
         ],
         "sourceType": "issuer_earnings_release",
         "verifiedAt": "2026-11-26",
-        "issuerDso": 64
+        "issuerDso": 64,
+        "relatedFilingDate": "2026-12-09",
+        "recheckedAt": "2026-12-12",
+        "reconciledToFiled10Q": true
       },
       "observations": [
         {
