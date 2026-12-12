@@ -15491,7 +15491,7 @@
       "notes": "16家公开报道/来源逐家检索；仅Oracle Reuters媒体点、Microsoft和Amazon日线、NVIDIA媒体点有可核验的新报价。DTCC公开交易统计另行标识。 Investing 403导致其余登记日线无法直接读取；部分实体未找到可核验单名CDS。"
     }
   },
-  "completedOn": "2026-12-10",
+  "completedOn": "2026-12-11",
   "priceSources": {
     "QQQ": {
       "url": "https://finance.yahoo.com/quote/QQQ/history/",
