@@ -15489,6 +15489,15 @@
       "newMediaOrDailyObservations": 4,
       "unverifiedOrNoNewNumeric": 12,
       "notes": "16家公开报道/来源逐家检索；仅Oracle Reuters媒体点、Microsoft和Amazon日线、NVIDIA媒体点有可核验的新报价。DTCC公开交易统计另行标识。 Investing 403导致其余登记日线无法直接读取；部分实体未找到可核验单名CDS。"
+    },
+    "latestIssuerFilingReview": {
+      "entityId": "NVDA",
+      "periodEnd": "2026-10-25",
+      "filingDate": "2026-12-09",
+      "verifiedAt": "2026-12-12T05:33:26Z",
+      "sourceUrl": "https://s201.q4cdn.com/141608511/files/content_files/5ee35d28-005e-4c9f-81b8-f84d23cec374.pdf",
+      "status": "verified",
+      "note": "发行人托管10-Q复核：FY27 Q3收入与期末应收和已记录数值一致，没有新季度数据；SEC companyfacts API仍返回HTTP403，财报核验状态部分可用。"
     }
   },
   "completedOn": "2026-12-11",
