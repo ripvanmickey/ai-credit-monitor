@@ -601,7 +601,7 @@
     }
   ],
   "cds": {
-    "checkedAt": "2026-12-12T02:05:00Z",
+    "checkedAt": "2026-12-12T05:33:26Z",
     "checkStatus": "partial",
     "checkNote": "2026-12-11 close check: market quotes manually added to complete QQQ/SPY after automated vendor lag. CDS daily source verification remains partial; verified 5Y USD rows through Dec 9 for Intel, Microsoft, Amazon, but broader 16-company news/source check remains incomplete. Automated Investing endpoints returned HTTP403.",
     "observations": [
@@ -7818,6 +7818,44 @@
         "publishedAt": "2026-12-09",
         "collectedAt": "2026-12-12T02:05:00Z",
         "note": "公开历史表日线收盘参考值，单位bp，非可成交报价。publishedAt按来源报价日期记录；网页复核公司、5Y、USD与完整OHLC。偿付顺序和重组条款未注明。"
+      },
+      {
+        "id": "Reuters-ORCL-2026-12-04-384.87",
+        "entityId": "ORCL",
+        "asOf": "2026-12-04",
+        "value": 384.87,
+        "operator": "=",
+        "tenor": "5Y",
+        "currency": "USD",
+        "seniority": null,
+        "restructuring": null,
+        "kind": "reported",
+        "quoteType": "press_report",
+        "sourceId": "Reuters/Investing.com",
+        "sourceTitle": "Reuters · Oracle five-year CDS widens to new peak",
+        "sourceUrl": "https://www.investing.com/news/stock-market-news/oracles-fiveyear-cds-widens-to-new-peak-bond-yield-hits-record-high-5067707",
+        "publishedAt": "2026-12-04",
+        "collectedAt": "2026-12-12T05:33:26Z",
+        "note": "Reuters 12月4日报道引述Markit：Oracle 5Y CDS当日扩大21.27bp至384.87bp。按报道明确的实际报价日记录；媒体单点，未并入Investing日线或DTCC交易统计。"
+      },
+      {
+        "id": "Infomax-NVDA-2026-12-08-135.675",
+        "entityId": "NVDA",
+        "asOf": "2026-12-08",
+        "value": 135.675,
+        "operator": "=",
+        "tenor": "5Y",
+        "currency": null,
+        "seniority": null,
+        "restructuring": null,
+        "kind": "reported",
+        "quoteType": "press_report",
+        "sourceId": "Yonhap Infomax / Tenet Research",
+        "sourceTitle": "Yonhap Infomax · NVIDIA five-year CDS",
+        "sourceUrl": "https://en.infomaxai.com/news/articleView.html?idxno=152185",
+        "publishedAt": "2026-12-09",
+        "collectedAt": "2026-12-12T05:33:26Z",
+        "note": "12月9日报道引述Tenet Research：5Y CDS报价截至12月8日为135.675bp。条款细节未注明；作为独立报道观测，不并入连续日线。"
       }
     ],
     "events": [
@@ -14721,317 +14759,318 @@
       {
         "entityId": "ORCL",
         "name": "Oracle",
-        "checkedAt": "2026-12-03T23:59:30Z",
-        "targetSession": "2026-12-03",
+        "checkedAt": "2026-12-12T05:33:26Z",
+        "targetSession": "2026-12-11",
         "status": "new_verified_observations",
         "methods": [
-          "public_news",
-          "dtcc",
-          "daily_history"
+          "web_news_search",
+          "public_CDS_source_check",
+          "DTCC_public_trade_context"
         ],
         "sourceUrls": [
-          "https://www.investing.com/rates-bonds/oracle-corporation-cds-5-year-usd-historical-data",
-          "https://uk.investing.com/rates-bonds/oracle-corporation-cds-5-year-usd-historical-data",
-          "https://uk.marketscreener.com/news/ai-credit-default-swap-spreads-widen-ce7851dbdf81f127",
-          "https://www.investing.com/news/stock-market-news/analysisai-debtselloff-exposes-growing-divide-in-financing-its-growth-5060354"
+          "https://www.investing.com/news/stock-market-news/oracles-fiveyear-cds-widens-to-new-peak-bond-yield-hits-record-high-5067707",
+          "https://www.thecapex.report/credit"
         ],
-        "query": "Oracle five-year credit default swaps CDS November 2026 public quote",
-        "note": "同规格12月1日日线已通过完整OHLC及11月30日重叠值核验；来源仍滞后于目标收盘日。 Reuters 12月2日分析新增融资结构风险信息；债券利差和收益率不作为CDS报价。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。",
+        "query": "Oracle CDS credit/default swap 5-year December 2026 public news and source verification",
+        "note": "Reuters转载明确：12月4日 Oracle 5Y CDS 当日扩大21.27bp至384.87bp（Markit）；另有公开交易带称12月10日可用交易中位数398bp，属于DTCC交易口径，分开记录，不替代日线。",
         "dtccCheckedAt": "2026-12-04T02:29:38.413240+00:00",
         "dtccStatus": "ok"
       },
       {
         "entityId": "CRWV",
         "name": "CoreWeave",
-        "checkedAt": "2026-12-03T23:59:30Z",
-        "targetSession": "2026-12-03",
+        "checkedAt": "2026-12-12T05:33:26Z",
+        "targetSession": "2026-12-11",
         "status": "no_verified_new_numeric_quote",
         "methods": [
-          "public_news",
-          "dtcc"
+          "web_news_search",
+          "public_CDS_source_check",
+          "DTCC_public_trade_context"
         ],
         "sourceUrls": [
-          "https://biz.chosun.com/en/en-international/2026/11/26/5ATPGXFFLZHEVJKDB3MAU47TRE/",
-          "https://uk.marketscreener.com/news/ai-credit-default-swap-spreads-widen-ce7851dbdf81f127",
-          "https://www.investing.com/news/stock-market-news/analysisai-debtselloff-exposes-growing-divide-in-financing-its-growth-5060354"
+          "https://app.borsa321.com/news/2026/12/11/kochuba-coreweave-iren-and-nebius-are-gauges-of-ai-credit-risk",
+          "https://www.axios.com/2026/10/16/ai-coreweave-bonds-debt"
         ],
-        "query": "CoreWeave five-year credit default swaps CDS November 2026 public quote",
-        "note": "已检索本轮公开报道，未取得可核验的新媒体CDS数值；保留原始报价日。 Reuters 12月2日分析新增融资结构风险信息；债券利差和收益率不作为CDS报价。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。",
+        "query": "CoreWeave CDS credit/default swap 5-year December 2026 public news and source verification",
+        "note": "公开报道检索出现1,207.30bp数值，但文章没有明确该数值的报价日期，未作为新报价写入；未找到可对齐的当日日线。",
         "dtccCheckedAt": "2026-12-04T02:29:38.413240+00:00",
         "dtccStatus": "ok"
       },
       {
         "entityId": "MSFT",
         "name": "Microsoft",
-        "checkedAt": "2026-12-03T23:59:30Z",
-        "targetSession": "2026-12-03",
+        "checkedAt": "2026-12-12T05:33:26Z",
+        "targetSession": "2026-12-11",
         "status": "new_verified_observations",
         "methods": [
-          "public_news",
-          "dtcc",
-          "daily_history"
+          "web_news_search",
+          "public_CDS_source_check",
+          "DTCC_public_trade_context"
         ],
         "sourceUrls": [
-          "https://ph.investing.com/rates-bonds/microsoft-corp-cds-5-year-usd-historical-data",
-          "https://www.investing.com/rates-bonds/microsoft-corp-cds-5-year-usd-historical-data",
-          "https://www.investing.com/news/stock-market-news/analysisai-debtselloff-exposes-growing-divide-in-financing-its-growth-5060354"
+          "https://ph.investing.com/rates-bonds/microsoft-corp-cds-5-year-usd-historical-data"
         ],
-        "query": "Microsoft five-year credit default swaps CDS November 2026 public quote",
-        "note": "同规格12月1日日线已通过完整OHLC及11月30日重叠值核验；来源仍滞后于目标收盘日。 Reuters 12月2日分析新增融资结构风险信息；债券利差和收益率不作为CDS报价。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。",
+        "query": "Microsoft CDS credit/default swap 5-year December 2026 public news and source verification",
+        "note": "Investing公开历史表复核最新行：5Y USD日线及完整OHLC截至12月9日，已单独追加1行；来源滞后于目标日12月11日。",
         "dtccCheckedAt": "2026-12-04T02:29:38.413240+00:00",
         "dtccStatus": "ok"
       },
       {
         "entityId": "AMZN",
         "name": "Amazon",
-        "checkedAt": "2026-12-03T23:59:30Z",
-        "targetSession": "2026-12-03",
+        "checkedAt": "2026-12-12T05:33:26Z",
+        "targetSession": "2026-12-11",
         "status": "new_verified_observations",
         "methods": [
-          "public_news",
-          "dtcc",
-          "daily_history"
+          "web_news_search",
+          "public_CDS_source_check",
+          "DTCC_public_trade_context"
         ],
         "sourceUrls": [
-          "https://www.investing.com/rates-bonds/amazon.com-inc-cds-5-year-usd-historical-data",
-          "https://uk.investing.com/rates-bonds/amazon.com-inc-cds-5-year-usd-historical-data",
-          "https://www.investing.com/news/stock-market-news/analysisai-debtselloff-exposes-growing-divide-in-financing-its-growth-5060354"
+          "https://jp.investing.com/rates-bonds/amazon.com-inc-cds-5-year-usd-historical-data"
         ],
-        "query": "Amazon five-year credit default swaps CDS November 2026 public quote",
-        "note": "同规格12月1日日线已通过完整OHLC及11月30日重叠值核验；来源仍滞后于目标收盘日。 Reuters 12月2日分析新增融资结构风险信息；债券利差和收益率不作为CDS报价。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。",
+        "query": "Amazon CDS credit/default swap 5-year December 2026 public news and source verification",
+        "note": "Investing公开历史表复核最新行：5Y USD日线及完整OHLC截至12月9日，已单独追加1行；来源滞后于目标日12月11日。",
         "dtccCheckedAt": "2026-12-04T02:29:38.413240+00:00",
         "dtccStatus": "ok"
       },
       {
         "entityId": "GOOGL",
         "name": "Alphabet",
-        "checkedAt": "2026-12-03T23:59:30Z",
-        "targetSession": "2026-12-03",
+        "checkedAt": "2026-12-12T05:33:26Z",
+        "targetSession": "2026-12-11",
         "status": "no_verified_new_numeric_quote",
         "methods": [
-          "public_news",
-          "dtcc"
+          "web_news_search",
+          "public_CDS_source_check",
+          "DTCC_public_trade_context"
         ],
         "sourceUrls": [
-          "https://uk.marketscreener.com/news/ai-credit-default-swap-spreads-widen-ce7851dbdf81f127",
-          "https://www.investing.com/news/stock-market-news/analysisai-debtselloff-exposes-growing-divide-in-financing-its-growth-5060354"
+          "https://irates.today/name/alphabet.html",
+          "https://www.thecapex.report/credit"
         ],
-        "query": "Alphabet five-year credit default swaps CDS November 2026 public quote",
-        "note": "已检索本轮公开报道，未取得可核验的新媒体CDS数值；保留原始报价日。 Reuters 12月2日分析新增融资结构风险信息；债券利差和收益率不作为CDS报价。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。",
+        "query": "Alphabet CDS credit/default swap 5-year December 2026 public news and source verification",
+        "note": "公开交易带12月10日显示Alphabet 5Y交易中值约90bp（irates 12月4日为92bp）；这是DTCC交易统计口径，不视为报价商日线或媒体单点。",
         "dtccCheckedAt": "2026-12-04T02:29:38.413240+00:00",
         "dtccStatus": "ok"
       },
       {
         "entityId": "META",
         "name": "Meta",
-        "checkedAt": "2026-12-03T23:59:30Z",
-        "targetSession": "2026-12-03",
+        "checkedAt": "2026-12-12T05:33:26Z",
+        "targetSession": "2026-12-11",
         "status": "no_verified_new_numeric_quote",
         "methods": [
-          "public_news",
-          "dtcc"
+          "web_news_search",
+          "public_CDS_source_check",
+          "DTCC_public_trade_context"
         ],
         "sourceUrls": [
-          "https://irates.today/names.html",
-          "https://www.benzinga.com/markets/bonds/26/10/62623350/nvidia-credit-risk-cds-tripled-passes-meta-coreweave",
-          "https://www.investing.com/news/stock-market-news/analysisai-debtselloff-exposes-growing-divide-in-financing-its-growth-5060354"
+          "https://charts.allofthesewords.com/meta-cds.html",
+          "https://www.thecapex.report/credit"
         ],
-        "query": "Meta five-year credit default swaps CDS November 2026 public quote",
-        "note": "已检索本轮公开报道，未取得可核验的新媒体CDS数值；保留原始报价日。 Reuters 12月2日分析新增融资结构风险信息；债券利差和收益率不作为CDS报价。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。",
+        "query": "Meta CDS credit/default swap 5-year December 2026 public news and source verification",
+        "note": "公开交易带显示Meta 12月10日5Y USD CDS 108.3bp、当日2笔交易；这是DTCC交易统计，不并入Investing日线。",
         "dtccCheckedAt": "2026-12-04T02:29:38.413240+00:00",
         "dtccStatus": "ok"
       },
       {
         "entityId": "IREN",
         "name": "IREN",
-        "checkedAt": "2026-12-03T23:59:30Z",
-        "targetSession": "2026-12-03",
+        "checkedAt": "2026-12-12T05:33:26Z",
+        "targetSession": "2026-12-11",
         "status": "no_verified_new_numeric_quote",
         "methods": [
-          "public_news",
-          "dtcc"
+          "web_news_search",
+          "public_CDS_source_check",
+          "DTCC_public_trade_context"
         ],
         "sourceUrls": [
-          "https://www.tipranks.com/news/why-neocloud-stocks-crwv-nbis-and-iren-are-still-down-despite-wednesdays-plunge"
+          "https://finance.yahoo.com/technology/ai/articles/not-1-5-not-interested-161023222.html",
+          "https://finance.yahoo.com/markets/article/coreweave-nebius-and-iren-stocks-sink-as-analyst-cuts-neocloud-spending-forecast-155017936.html"
         ],
-        "query": "IREN five-year credit default swaps CDS November 2026 public quote",
-        "note": "已检索本轮公开报道，未取得可核验的新媒体CDS数值；保留原始报价日。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。",
+        "query": "IREN CDS credit/default swap 5-year December 2026 public news and source verification",
+        "note": "检索到12月11日关于IREN下跌、Broadcom对neocloud合作取向的市场报道；未找到可核验的IREN单名CDS数值或连续日线来源。",
         "dtccCheckedAt": "2026-12-04T02:29:38.413240+00:00",
         "dtccStatus": "ok"
       },
       {
         "entityId": "NBIS",
         "name": "Nebius",
-        "checkedAt": "2026-12-03T23:59:30Z",
-        "targetSession": "2026-12-03",
+        "checkedAt": "2026-12-12T05:33:26Z",
+        "targetSession": "2026-12-11",
         "status": "no_verified_new_numeric_quote",
         "methods": [
-          "public_news",
-          "dtcc"
+          "web_news_search",
+          "public_CDS_source_check",
+          "DTCC_public_trade_context"
         ],
         "sourceUrls": [
-          "https://www.investing.com/news/stock-market-news/ai-credit-default-swap-spreads-widen-sharply-4950549",
-          "https://www.fxleaders.com/news/2026/11/25/crwv-and-nbis-stock-test-last-support-on-neocloud-debt-and-hpe-margin-risks-warning-for-nebius-and-coreweave/"
+          "https://finance.yahoo.com/technology/ai/articles/not-1-5-not-interested-161023222.html",
+          "https://finance.yahoo.com/markets/article/coreweave-nebius-and-iren-stocks-sink-as-analyst-cuts-neocloud-spending-forecast-155017936.html"
         ],
-        "query": "Nebius five-year credit default swaps CDS November 2026 public quote",
-        "note": "已检索本轮公开报道，未取得可核验的新媒体CDS数值；保留原始报价日。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。",
+        "query": "Nebius CDS credit/default swap 5-year December 2026 public news and source verification",
+        "note": "检索到12月11日关于Nebius及neocloud支出预期的市场报道；未找到可核验的Nebius单名CDS数值或连续日线来源。",
         "dtccCheckedAt": "2026-12-04T02:29:38.413240+00:00",
         "dtccStatus": "ok"
       },
       {
         "entityId": "EQIX",
         "name": "Equinix",
-        "checkedAt": "2026-12-03T23:59:30Z",
-        "targetSession": "2026-12-03",
+        "checkedAt": "2026-12-12T05:33:26Z",
+        "targetSession": "2026-12-11",
         "status": "no_verified_new_numeric_quote",
         "methods": [
-          "public_news",
-          "dtcc"
+          "web_news_search",
+          "public_CDS_source_check",
+          "DTCC_public_trade_context"
         ],
         "sourceUrls": [
-          "https://www.ice.com/cds-settlement-prices/",
-          "https://status.ice.com/cds-settlement-prices/icc/single-name-instruments"
+          "https://datacenterfieldguides.com/calendar/",
+          "https://www.thecapex.report/credit"
         ],
-        "query": "Equinix five-year credit default swaps CDS November 2026 public quote",
-        "note": "已检索本轮公开报道，未取得可核验的新媒体CDS数值；保留原始报价日。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。",
+        "query": "Equinix CDS credit/default swap 5-year December 2026 public news and source verification",
+        "note": "本轮公开报道检索未发现可核验的新单名CDS报价；公开新闻结果涉及债务评级/融资而非CDS，未换算为利差。",
         "dtccCheckedAt": "2026-12-04T02:29:38.413240+00:00",
         "dtccStatus": "ok"
       },
       {
         "entityId": "DLR",
         "name": "Digital Realty",
-        "checkedAt": "2026-12-03T23:59:30Z",
-        "targetSession": "2026-12-03",
+        "checkedAt": "2026-12-12T05:33:26Z",
+        "targetSession": "2026-12-11",
         "status": "no_verified_new_numeric_quote",
         "methods": [
-          "public_news",
-          "dtcc"
+          "web_news_search",
+          "public_CDS_source_check",
+          "DTCC_public_trade_context"
         ],
         "sourceUrls": [
-          "https://www.lseg.com/en/insights/data-analytics/data-center-financing-will-the-growth-continue",
-          "https://www.groundbrkr.com/p/mark-to-swap-how-the-market-is-mispricing"
+          "https://datacenterfieldguides.com/calendar/",
+          "https://www.thecapex.report/credit"
         ],
-        "query": "Digital Realty five-year credit default swaps CDS November 2026 public quote",
-        "note": "已检索本轮公开报道，未取得可核验的新媒体CDS数值；保留原始报价日。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。",
+        "query": "Digital Realty CDS credit/default swap 5-year December 2026 public news and source verification",
+        "note": "本轮公开报道检索未发现可核验的新单名CDS报价；未把债券息差或租赁数据转换成CDS。",
         "dtccCheckedAt": "2026-12-04T02:29:38.413240+00:00",
         "dtccStatus": "ok"
       },
       {
         "entityId": "NVDA",
         "name": "NVIDIA",
-        "checkedAt": "2026-12-03T23:59:30Z",
-        "targetSession": "2026-12-03",
-        "status": "no_verified_new_numeric_quote",
+        "checkedAt": "2026-12-12T05:33:26Z",
+        "targetSession": "2026-12-11",
+        "status": "new_verified_observations",
         "methods": [
-          "public_news",
-          "dtcc"
+          "web_news_search",
+          "public_CDS_source_check",
+          "DTCC_public_trade_context"
         ],
         "sourceUrls": [
-          "https://biz.chosun.com/en/en-international/2026/11/26/5ATPGXFFLZHEVJKDB3MAU47TRE/",
-          "https://www.businesstimes.com.sg/international/global/nvidias-outlook-cut-stable-moodys-governance-concerns",
-          "https://irates.today/names.html",
-          "https://www.investing.com/news/stock-market-news/analysisai-debtselloff-exposes-growing-divide-in-financing-its-growth-5060354"
+          "https://en.infomaxai.com/news/articleView.html?idxno=152185",
+          "https://www.axios.com/2026/12/11/nvidia-financing-nscale-ai"
         ],
-        "query": "NVIDIA five-year credit default swaps CDS November 2026 public quote",
-        "note": "已检索本轮公开报道，未取得可核验的新媒体CDS数值；保留原始报价日。 Reuters 12月2日分析新增融资结构风险信息；债券利差和收益率不作为CDS报价。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。",
+        "query": "NVIDIA CDS credit/default swap 5-year December 2026 public news and source verification",
+        "note": "Yonhap Infomax 12月9日报道引述Tenet Research：截至12月8日5Y CDS 135.675bp；独立媒体点，保留为报道观测，不并入供应商日线。Axios 12月11日另写146bp但未给报价日，未视为12月11日新日线。",
         "dtccCheckedAt": "2026-12-04T02:29:38.413240+00:00",
         "dtccStatus": "ok"
       },
       {
         "entityId": "SFTBY",
         "name": "SoftBank Group",
-        "checkedAt": "2026-12-03T23:59:30Z",
-        "targetSession": "2026-12-03",
+        "checkedAt": "2026-12-12T05:33:26Z",
+        "targetSession": "2026-12-11",
         "status": "no_verified_new_numeric_quote",
         "methods": [
-          "public_news",
-          "dtcc"
+          "web_news_search",
+          "public_CDS_source_check",
+          "DTCC_public_trade_context"
         ],
         "sourceUrls": [
-          "https://sa.marketscreener.com/news/investors-see-rising-risk-of-softbank-default-as-pressure-grows-on-ai-bets-ce7851d8df80f321",
-          "https://uk.marketscreener.com/news/ai-credit-default-swap-spreads-widen-ce7851dbdf81f127"
+          "https://www.streetinsider.com/Reuters/AI%2Bcredit%2Bdefault%2Bswap%2Bspreads%2Bwiden%2Bsharply/27188324.html",
+          "https://www.finance.yahoo.com/news/softbank-credit-risk-tops-500-030009520.html"
         ],
-        "query": "SoftBank Group five-year credit default swaps CDS November 2026 public quote",
-        "note": "已检索本轮公开报道，未取得可核验的新媒体CDS数值；保留原始报价日。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。",
+        "query": "SoftBank Group CDS credit/default swap 5-year December 2026 public news and source verification",
+        "note": "按SoftBank Group核验：Reuters 11月25日确认5Y CDS 501bp；市场搜索出现12月5日约585bp的二手汇总，但未取得可独立核验原始报价日/原文，未添加。未混用SoftBank Corp。",
         "dtccCheckedAt": "2026-12-04T02:29:38.413240+00:00",
         "dtccStatus": "ok"
       },
       {
         "entityId": "AMD",
         "name": "AMD",
-        "checkedAt": "2026-12-03T23:59:30Z",
-        "targetSession": "2026-12-03",
-        "status": "new_verified_observations",
+        "checkedAt": "2026-12-12T05:33:26Z",
+        "targetSession": "2026-12-11",
+        "status": "no_verified_new_numeric_quote",
         "methods": [
-          "public_news",
-          "dtcc",
-          "daily_history"
+          "web_news_search",
+          "public_CDS_source_check",
+          "DTCC_public_trade_context"
         ],
         "sourceUrls": [
-          "https://www.investing.com/rates-bonds/amd-cds-5-year-usd-historical-data",
-          "https://uk.investing.com/rates-bonds/amd-cds-5-year-usd-historical-data"
+          "https://irates.today/names.html",
+          "https://irates.today/name/amd.html"
         ],
-        "query": "AMD five-year credit default swaps CDS November 2026 public quote",
-        "note": "同规格12月1日日线已通过完整OHLC及11月30日重叠值核验；来源仍滞后于目标收盘日。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。",
+        "query": "AMD CDS credit/default swap 5-year December 2026 public news and source verification",
+        "note": "公开交易带显示截至12月9日AMD 5Y CDS 143bp、1笔DTCC交易；这是交易统计口径，与Investing日线分开。未见更晚可核验媒体报价。",
         "dtccCheckedAt": "2026-12-04T02:29:38.413240+00:00",
         "dtccStatus": "ok"
       },
       {
         "entityId": "INTC",
         "name": "Intel",
-        "checkedAt": "2026-12-03T23:59:30Z",
-        "targetSession": "2026-12-03",
-        "status": "new_verified_observations",
+        "checkedAt": "2026-12-12T05:33:26Z",
+        "targetSession": "2026-12-11",
+        "status": "no_verified_new_numeric_quote",
         "methods": [
-          "public_news",
-          "dtcc",
-          "daily_history"
+          "web_news_search",
+          "public_CDS_source_check",
+          "DTCC_public_trade_context"
         ],
         "sourceUrls": [
+          "https://irates.today/names.html",
           "https://www.investing.com/rates-bonds/intel-corp-cds-5-year-usd-historical-data"
         ],
-        "query": "Intel five-year credit default swaps CDS November 2026 public quote",
-        "note": "同规格12月1日日线已通过完整OHLC及11月30日重叠值核验；来源仍滞后于目标收盘日。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。",
+        "query": "Intel CDS credit/default swap 5-year December 2026 public news and source verification",
+        "note": "公开交易带显示截至12月3日Intel 5Y CDS 139bp、1笔DTCC交易；Investing官方历史页最新可读数据截至12月9日，目标日12月11日尚无更晚可验数据。",
         "dtccCheckedAt": "2026-12-04T02:29:38.413240+00:00",
         "dtccStatus": "ok"
       },
       {
         "entityId": "SPCX",
         "name": "SpaceX",
-        "checkedAt": "2026-12-03T23:59:30Z",
-        "targetSession": "2026-12-03",
-        "status": "new_verified_observations",
+        "checkedAt": "2026-12-12T05:33:26Z",
+        "targetSession": "2026-12-11",
+        "status": "no_verified_new_numeric_quote",
         "methods": [
-          "public_news",
-          "dtcc",
-          "daily_history"
+          "web_news_search",
+          "public_CDS_source_check",
+          "DTCC_public_trade_context"
         ],
         "sourceUrls": [
-          "https://www.investing.com/rates-bonds/spcx-cds-5-year-usd-historical-data",
-          "https://uk.investing.com/rates-bonds/spcx-cds-5-year-usd-historical-data"
+          "https://www.reuters.com/business/media-telecom/global-markets-ai-cds-urgent-2026-11-25/",
+          "https://www.business-standard.com/world-news/credit-swaps-for-tech-companies-reach-records-amid-supply-concerns-126103000211_1.html"
         ],
-        "query": "SpaceX five-year credit default swaps CDS November 2026 public quote",
-        "note": "同规格12月1日日线已通过完整OHLC及11月30日重叠值核验；来源仍滞后于目标收盘日。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。",
+        "query": "SpaceX CDS credit/default swap 5-year December 2026 public news and source verification",
+        "note": "未找到本轮更新的5Y USD单名日线报价；现有Reuters关于AI CDS纪录的报道为11月25日，未取得新报价日或可用当日数字。未用相关股票/融资数据替代CDS。",
         "dtccCheckedAt": "2026-12-04T02:29:38.413240+00:00",
         "dtccStatus": "ok"
       },
       {
         "entityId": "AVGO",
         "name": "Broadcom",
-        "checkedAt": "2026-12-03T23:59:30Z",
-        "targetSession": "2026-12-03",
+        "checkedAt": "2026-12-12T05:33:26Z",
+        "targetSession": "2026-12-11",
         "status": "no_verified_new_numeric_quote",
         "methods": [
-          "public_news",
-          "dtcc"
+          "web_news_search",
+          "public_CDS_source_check",
+          "DTCC_public_trade_context"
         ],
         "sourceUrls": [
-          "https://irates.today/names.html",
-          "https://news.kilambi.com/leverage/issuer/broadcom/",
-          "https://www.investing.com/news/stock-market-news/analysisai-debtselloff-exposes-growing-divide-in-financing-its-growth-5060354"
+          "https://irates.today/name/broadcom.html",
+          "https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/11/us-tech-cds-credit-has-its-own-story"
         ],
-        "query": "Broadcom five-year credit default swaps CDS November 2026 public quote",
-        "note": "已检索本轮公开报道，未取得可核验的新媒体CDS数值；保留原始报价日。 Reuters 12月2日分析新增融资结构风险信息；债券利差和收益率不作为CDS报价。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。",
+        "query": "Broadcom CDS credit/default swap 5-year December 2026 public news and source verification",
+        "note": "公开交易带显示Broadcom 12月3日5Y CDS 180bp、2笔DTCC交易；为交易统计口径，未并入连续媒体/日线报价。Reuters 12月9日财报报道不是CDS报价。",
         "dtccCheckedAt": "2026-12-04T02:29:38.413240+00:00",
         "dtccStatus": "ok"
       }
@@ -15044,8 +15083,8 @@
         "latestObservationDate": "2026-12-01",
         "dailyStatus": "unavailable",
         "dailyCheckedAt": "2026-12-12T02:03:45.084Z",
-        "reportStatus": "needs_web_verification",
-        "reportCheckedAt": "2026-12-03T23:59:30Z",
+        "reportStatus": "new_verified_observations",
+        "reportCheckedAt": "2026-12-12T05:33:26Z",
         "dtccThrough": "2026-12-10",
         "dtccStatus": "ok",
         "eligibleTradeDays": 32
@@ -15057,8 +15096,8 @@
         "latestObservationDate": "2026-11-25",
         "dailyStatus": "no_registered_daily_source",
         "dailyCheckedAt": null,
-        "reportStatus": "needs_web_verification",
-        "reportCheckedAt": "2026-12-03T23:59:30Z",
+        "reportStatus": "no_verified_new_numeric_quote",
+        "reportCheckedAt": "2026-12-12T05:33:26Z",
         "dtccThrough": "2026-12-10",
         "dtccStatus": "ok",
         "eligibleTradeDays": 1
@@ -15070,8 +15109,8 @@
         "latestObservationDate": "2026-12-08",
         "dailyStatus": "unavailable",
         "dailyCheckedAt": "2026-12-12T02:03:45.084Z",
-        "reportStatus": "needs_web_verification",
-        "reportCheckedAt": "2026-12-03T23:59:30Z",
+        "reportStatus": "new_verified_observations",
+        "reportCheckedAt": "2026-12-12T05:33:26Z",
         "dtccThrough": "2026-12-10",
         "dtccStatus": "ok",
         "eligibleTradeDays": 17
@@ -15083,8 +15122,8 @@
         "latestObservationDate": "2026-12-08",
         "dailyStatus": "unavailable",
         "dailyCheckedAt": "2026-12-12T02:03:45.084Z",
-        "reportStatus": "needs_web_verification",
-        "reportCheckedAt": "2026-12-03T23:59:30Z",
+        "reportStatus": "new_verified_observations",
+        "reportCheckedAt": "2026-12-12T05:33:26Z",
         "dtccThrough": "2026-12-10",
         "dtccStatus": "ok",
         "eligibleTradeDays": 40
@@ -15096,8 +15135,8 @@
         "latestObservationDate": "2026-11-05",
         "dailyStatus": "no_registered_daily_source",
         "dailyCheckedAt": null,
-        "reportStatus": "needs_web_verification",
-        "reportCheckedAt": "2026-12-03T23:59:30Z",
+        "reportStatus": "no_verified_new_numeric_quote",
+        "reportCheckedAt": "2026-12-12T05:33:26Z",
         "dtccThrough": "2026-12-10",
         "dtccStatus": "ok",
         "eligibleTradeDays": 35
@@ -15109,8 +15148,8 @@
         "latestObservationDate": "2026-10-26",
         "dailyStatus": "no_registered_daily_source",
         "dailyCheckedAt": null,
-        "reportStatus": "needs_web_verification",
-        "reportCheckedAt": "2026-12-03T23:59:30Z",
+        "reportStatus": "no_verified_new_numeric_quote",
+        "reportCheckedAt": "2026-12-12T05:33:26Z",
         "dtccThrough": "2026-12-10",
         "dtccStatus": "ok",
         "eligibleTradeDays": 31
@@ -15122,8 +15161,8 @@
         "latestObservationDate": null,
         "dailyStatus": "no_registered_daily_source",
         "dailyCheckedAt": null,
-        "reportStatus": "needs_web_verification",
-        "reportCheckedAt": "2026-12-03T23:59:30Z",
+        "reportStatus": "no_verified_new_numeric_quote",
+        "reportCheckedAt": "2026-12-12T05:33:26Z",
         "dtccThrough": "2026-12-10",
         "dtccStatus": "ok",
         "eligibleTradeDays": 0
@@ -15135,8 +15174,8 @@
         "latestObservationDate": null,
         "dailyStatus": "no_registered_daily_source",
         "dailyCheckedAt": null,
-        "reportStatus": "needs_web_verification",
-        "reportCheckedAt": "2026-12-03T23:59:30Z",
+        "reportStatus": "no_verified_new_numeric_quote",
+        "reportCheckedAt": "2026-12-12T05:33:26Z",
         "dtccThrough": "2026-12-10",
         "dtccStatus": "ok",
         "eligibleTradeDays": 0
@@ -15148,8 +15187,8 @@
         "latestObservationDate": null,
         "dailyStatus": "no_registered_daily_source",
         "dailyCheckedAt": null,
-        "reportStatus": "needs_web_verification",
-        "reportCheckedAt": "2026-12-03T23:59:30Z",
+        "reportStatus": "no_verified_new_numeric_quote",
+        "reportCheckedAt": "2026-12-12T05:33:26Z",
         "dtccThrough": "2026-12-10",
         "dtccStatus": "ok",
         "eligibleTradeDays": 0
@@ -15161,8 +15200,8 @@
         "latestObservationDate": null,
         "dailyStatus": "no_registered_daily_source",
         "dailyCheckedAt": null,
-        "reportStatus": "needs_web_verification",
-        "reportCheckedAt": "2026-12-03T23:59:30Z",
+        "reportStatus": "no_verified_new_numeric_quote",
+        "reportCheckedAt": "2026-12-12T05:33:26Z",
         "dtccThrough": "2026-12-10",
         "dtccStatus": "ok",
         "eligibleTradeDays": 0
@@ -15174,8 +15213,8 @@
         "latestObservationDate": "2026-11-25",
         "dailyStatus": "no_registered_daily_source",
         "dailyCheckedAt": null,
-        "reportStatus": "needs_web_verification",
-        "reportCheckedAt": "2026-12-03T23:59:30Z",
+        "reportStatus": "new_verified_observations",
+        "reportCheckedAt": "2026-12-12T05:33:26Z",
         "dtccThrough": "2026-12-10",
         "dtccStatus": "ok",
         "eligibleTradeDays": 33
@@ -15187,8 +15226,8 @@
         "latestObservationDate": "2026-11-26",
         "dailyStatus": "no_registered_daily_source",
         "dailyCheckedAt": null,
-        "reportStatus": "needs_web_verification",
-        "reportCheckedAt": "2026-12-03T23:59:30Z",
+        "reportStatus": "no_verified_new_numeric_quote",
+        "reportCheckedAt": "2026-12-12T05:33:26Z",
         "dtccThrough": "2026-12-10",
         "dtccStatus": "ok",
         "eligibleTradeDays": 0
@@ -15200,8 +15239,8 @@
         "latestObservationDate": "2026-12-01",
         "dailyStatus": "unavailable",
         "dailyCheckedAt": "2026-12-12T02:03:45.084Z",
-        "reportStatus": "needs_web_verification",
-        "reportCheckedAt": "2026-12-03T23:59:30Z",
+        "reportStatus": "no_verified_new_numeric_quote",
+        "reportCheckedAt": "2026-12-12T05:33:26Z",
         "dtccThrough": "2026-12-10",
         "dtccStatus": "ok",
         "eligibleTradeDays": 21
@@ -15213,8 +15252,8 @@
         "latestObservationDate": "2026-12-09",
         "dailyStatus": "unavailable",
         "dailyCheckedAt": "2026-12-12T02:03:45.084Z",
-        "reportStatus": "needs_web_verification",
-        "reportCheckedAt": "2026-12-03T23:59:30Z",
+        "reportStatus": "no_verified_new_numeric_quote",
+        "reportCheckedAt": "2026-12-12T05:33:26Z",
         "dtccThrough": "2026-12-10",
         "dtccStatus": "ok",
         "eligibleTradeDays": 21
@@ -15226,8 +15265,8 @@
         "latestObservationDate": "2026-12-01",
         "dailyStatus": "unavailable",
         "dailyCheckedAt": "2026-12-12T02:03:45.084Z",
-        "reportStatus": "needs_web_verification",
-        "reportCheckedAt": "2026-12-03T23:59:30Z",
+        "reportStatus": "no_verified_new_numeric_quote",
+        "reportCheckedAt": "2026-12-12T05:33:26Z",
         "dtccThrough": "2026-12-10",
         "dtccStatus": "ok",
         "eligibleTradeDays": 13
@@ -15239,8 +15278,8 @@
         "latestObservationDate": "2026-10-29",
         "dailyStatus": "no_registered_daily_source",
         "dailyCheckedAt": null,
-        "reportStatus": "needs_web_verification",
-        "reportCheckedAt": "2026-12-03T23:59:30Z",
+        "reportStatus": "no_verified_new_numeric_quote",
+        "reportCheckedAt": "2026-12-12T05:33:26Z",
         "dtccThrough": "2026-12-10",
         "dtccStatus": "ok",
         "eligibleTradeDays": 33
@@ -15439,6 +15478,17 @@
           }
         }
       }
+    },
+    "companyChecksAt": "2026-12-12T05:33:26Z",
+    "companyChecksTargetSession": "2026-12-11",
+    "companyChecksSummary": {
+      "targetSession": "2026-12-11",
+      "checkedAt": "2026-12-12T05:33:26Z",
+      "status": "partial",
+      "entitiesChecked": 16,
+      "newMediaOrDailyObservations": 4,
+      "unverifiedOrNoNewNumeric": 12,
+      "notes": "16家公开报道/来源逐家检索；仅Oracle Reuters媒体点、Microsoft和Amazon日线、NVIDIA媒体点有可核验的新报价。DTCC公开交易统计另行标识。 Investing 403导致其余登记日线无法直接读取；部分实体未找到可核验单名CDS。"
     }
   },
   "completedOn": "2026-12-10",
