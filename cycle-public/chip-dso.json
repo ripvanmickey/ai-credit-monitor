@@ -424,12 +424,7 @@
       "error": "HTTP Error 403: Forbidden",
       "latestPeriod": "2026-10-25",
       "issuerUrl": "https://investor.nvidia.com/financial-info/financial-reports/",
-      "issuerLatestPeriod": "2026-10-25",
-      "issuerFilingUrl": "https://s201.q4cdn.com/141608511/files/content_files/5ee35d28-005e-4c9f-81b8-f84d23cec374.pdf",
-      "issuerFilingDate": "2026-12-09",
-      "issuerVerifiedAt": "2026-12-12",
-      "issuerStatus": "verified",
-      "issuerNote": "Issuer-hosted 10-Q opened and reconciled FY27 Q3 revenue and ending receivables to existing earnings-release values. SEC companyfacts endpoint still returned HTTP 403, so the automated check remains partial."
+      "issuerLatestPeriod": "2026-10-25"
     },
     {
       "entityId": "AMD",
