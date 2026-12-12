@@ -87,11 +87,15 @@
           "sourceUrls": [
             "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx",
             "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm",
-            "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.html"
+            "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.html",
+            "https://s201.q4cdn.com/141608511/files/content_files/5ee35d28-005e-4c9f-81b8-f84d23cec374.pdf"
           ],
           "sourceType": "issuer_earnings_release",
           "verifiedAt": "2026-11-26",
-          "issuerDso": 64
+          "issuerDso": 64,
+          "filingPublishedAt": "2026-12-09",
+          "recheckedAt": "2026-12-12",
+          "verifiedFromIssuer10Q": true
         }
       ],
       "checkedAt": "2026-12-12"
@@ -420,7 +424,12 @@
       "error": "HTTP Error 403: Forbidden",
       "latestPeriod": "2026-10-25",
       "issuerUrl": "https://investor.nvidia.com/financial-info/financial-reports/",
-      "issuerLatestPeriod": "2026-10-25"
+      "issuerLatestPeriod": "2026-10-25",
+      "issuerFilingUrl": "https://s201.q4cdn.com/141608511/files/content_files/5ee35d28-005e-4c9f-81b8-f84d23cec374.pdf",
+      "issuerFilingDate": "2026-12-09",
+      "issuerVerifiedAt": "2026-12-12",
+      "issuerStatus": "verified",
+      "issuerNote": "Issuer-hosted 10-Q opened and reconciled FY27 Q3 revenue and ending receivables to existing earnings-release values. SEC companyfacts endpoint still returned HTTP 403, so the automated check remains partial."
     },
     {
       "entityId": "AMD",
