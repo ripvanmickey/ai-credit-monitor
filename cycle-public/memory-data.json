@@ -1,5 +1,5 @@
 {
-  "checkedOn": "2026-12-18",
+  "checkedOn": "2026-12-19",
   "sources": {
     "board": [
       "DRAMeXchange",
@@ -793,10 +793,10 @@
       "spec": "DDR5 16Gb (2G×8) 4800/5600",
       "unit": "chip",
       "kind": "quote",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "time": "18:10",
-      "value": 52.0,
-      "change": -0.95,
+      "value": 51.333,
+      "change": -1.28,
       "changePeriod": "session",
       "source": "board",
       "featured": true
@@ -806,10 +806,10 @@
       "spec": "DDR4 16Gb (2G×8) 3200",
       "unit": "chip",
       "kind": "quote",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "time": "18:10",
-      "value": 67.5,
-      "change": -1.46,
+      "value": 67.0,
+      "change": -0.74,
       "changePeriod": "session",
       "source": "board"
     },
@@ -818,10 +818,10 @@
       "spec": "DDR4 8Gb (1G×8) 3200",
       "unit": "chip",
       "kind": "quote",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "time": "18:10",
-      "value": 39.36,
-      "change": -1.11,
+      "value": 39.0,
+      "change": -0.92,
       "changePeriod": "session",
       "source": "board"
     },
@@ -4700,6 +4700,33 @@
       "date": "2026-12-16",
       "time": "18:10",
       "value": 39.8,
+      "source": "board"
+    },
+    {
+      "product": "DRAM",
+      "spec": "DDR5 16Gb (2G×8) 4800/5600",
+      "unit": "chip",
+      "date": "2026-12-17",
+      "time": "18:10",
+      "value": 52.0,
+      "source": "board"
+    },
+    {
+      "product": "DRAM",
+      "spec": "DDR4 16Gb (2G×8) 3200",
+      "unit": "chip",
+      "date": "2026-12-17",
+      "time": "18:10",
+      "value": 67.5,
+      "source": "board"
+    },
+    {
+      "product": "DRAM",
+      "spec": "DDR4 8Gb (1G×8) 3200",
+      "unit": "chip",
+      "date": "2026-12-17",
+      "time": "18:10",
+      "value": 39.36,
       "source": "board"
     }
   ],
