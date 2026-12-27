@@ -99,6 +99,20 @@
       "method": "issuer_reported",
       "asOf": "2026-10-31",
       "publishedAt": "2026-12-01"
+    },
+    {
+      "id": "avgo-ocf-net-income-fy26q4",
+      "metric": "ocf_net_income",
+      "seriesKey": "AVGO:gaap-ocf-net-income",
+      "value": 0.9090272918124562,
+      "unit": "ratio",
+      "sourceUrl": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026",
+      "sourceTitle": "Broadcom FY26 Q4 earnings release",
+      "note": "单季度GAAP经营现金流14289百万美元，净利润15719百万美元。",
+      "entityId": "AVGO",
+      "method": "issuer_reported",
+      "asOf": "2026-11-01",
+      "publishedAt": "2026-12-09"
     }
   ],
   "leading": [

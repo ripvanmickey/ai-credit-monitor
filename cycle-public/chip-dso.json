@@ -242,6 +242,23 @@
             "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/0001730168-26-000080-index.html",
             "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000054/0001730168-26-000054-index.html"
           ]
+        },
+        {
+          "asOf": "2026-11-01",
+          "start": "2026-08-03",
+          "days": 91,
+          "revenue": 35442,
+          "openingAR": 13707,
+          "closingAR": 19910,
+          "dso": 43.157087636137916,
+          "endDso": 51.12042209807573,
+          "publishedAt": "2026-12-09",
+          "derivedRevenue": false,
+          "sourceUrls": [
+            "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026"
+          ],
+          "sourceType": "issuer_earnings_release",
+          "verifiedAt": "2026-12-27"
         }
       ],
       "checkedAt": "2026-12-26"
@@ -440,7 +457,10 @@
       "status": "partial",
       "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json",
       "error": "HTTP Error 403: Forbidden",
-      "latestPeriod": "2026-08-02"
+      "latestPeriod": "2026-11-01",
+      "issuerLatestPeriod": "2026-11-01",
+      "issuerUrl": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026",
+      "note": "已按发行人公告补录季度数据；SEC接口仍返回403。"
     },
     {
       "entityId": "MRVL",
