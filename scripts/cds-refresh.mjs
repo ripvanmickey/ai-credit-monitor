@@ -65,6 +65,13 @@ export function cdsObservation(source, row, checkedAt, sourceUrl = source.url) {
 }
 
 export async function refreshCdsDaily(seed, prior, through, now, fetcher = fetch) {
+  // A completed web audit is authoritative for this session. A later scheduled
+  // HTTP request may be blocked and must not replace its evidence or notes.
+  if (prior.dailyCheck?.webCheckedTargetSession === through &&
+      seed.entities.every(entity => prior.companyChecks?.some(check =>
+        check.entityId === entity.id && check.targetSession === through))) {
+    return { ...prior, coverage: cdsCoverage(seed, prior, through) };
+  }
   const checkedAt = now.toISOString();
   const observations = [...(prior.observations ?? [])];
   const ids = new Set(observations.map(o => o.id));

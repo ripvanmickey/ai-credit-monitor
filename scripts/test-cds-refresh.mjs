@@ -29,6 +29,14 @@ assert.equal(updated.dailyCheck.sources[0].status, 'lagging');
 assert.equal(updated.dailyCheck.sources[0].latestDate, '2026-11-18');
 assert.equal((await refreshCdsDaily(fixtureSeed, updated, '2026-11-24', now, success)).dailyCheck.added, 0);
 const failed = await refreshCdsDaily(fixtureSeed, prior, '2026-11-24', now, async () => ({ ok: false, status: 403 }));
+const audited = { ...updated, dailyCheck: { ...updated.dailyCheck, webCheckedTargetSession: '2026-11-24' },
+  companyChecks: [{ entityId: 'INTC', targetSession: '2026-11-24', status: 'new_verified_observations' }] };
+const preserved = await refreshCdsDaily(fixtureSeed, audited, '2026-11-24', now, async () => { throw Error('unexpected repeat'); });
+assert.deepEqual(preserved.dailyCheck, audited.dailyCheck);
+assert.deepEqual(preserved.observations, audited.observations);
+const nextSession = await refreshCdsDaily(fixtureSeed, audited, '2026-11-25', now, async () => ({ ok: false, status: 403 }));
+assert.equal(nextSession.dailyCheck.targetSession, '2026-11-25');
+assert.equal(nextSession.dailyCheck.sources[0].status, 'unavailable');
 assert.deepEqual(failed.observations, prior.observations);
 assert.equal(failed.dailyCheck.sources[0].status, 'unavailable');
 assert.equal(failed.dailyCheck.sources[0].latestDate, '2026-11-17');
