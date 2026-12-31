@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-30",
+  "checkedAt": "2026-12-31",
   "unit": "USD million",
   "method": "average_ar_actual_quarter_days",
   "companies": [
@@ -98,7 +98,7 @@
           "verifiedFromIssuer10Q": true
         }
       ],
-      "checkedAt": "2026-12-30"
+      "checkedAt": "2026-12-31"
     },
     {
       "id": "AMD",
@@ -171,7 +171,7 @@
           ]
         }
       ],
-      "checkedAt": "2026-12-30"
+      "checkedAt": "2026-12-31"
     },
     {
       "id": "AVGO",
@@ -261,7 +261,7 @@
           "verifiedAt": "2026-12-27"
         }
       ],
-      "checkedAt": "2026-12-30"
+      "checkedAt": "2026-12-31"
     },
     {
       "id": "MRVL",
@@ -355,7 +355,7 @@
           "cashConversionRatio": 1.1188861636127543
         }
       ],
-      "checkedAt": "2026-12-30"
+      "checkedAt": "2026-12-31"
     },
     {
       "id": "INTC",
@@ -428,14 +428,14 @@
           ]
         }
       ],
-      "checkedAt": "2026-12-30"
+      "checkedAt": "2026-12-31"
     }
   ],
   "checkNote": "NVIDIA FY27 Q3 issuer earnings release verified; other issuers retain their own disclosure dates.",
   "financialChecks": [
     {
       "entityId": "NVDA",
-      "checkedAt": "2026-12-30",
+      "checkedAt": "2026-12-31",
       "status": "partial",
       "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
       "error": "HTTP Error 403: Forbidden",
@@ -445,7 +445,7 @@
     },
     {
       "entityId": "AMD",
-      "checkedAt": "2026-12-30",
+      "checkedAt": "2026-12-31",
       "status": "partial",
       "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000002488.json",
       "error": "HTTP Error 403: Forbidden",
@@ -453,7 +453,7 @@
     },
     {
       "entityId": "AVGO",
-      "checkedAt": "2026-12-30",
+      "checkedAt": "2026-12-31",
       "status": "partial",
       "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json",
       "error": "HTTP Error 403: Forbidden",
@@ -461,7 +461,7 @@
     },
     {
       "entityId": "MRVL",
-      "checkedAt": "2026-12-30",
+      "checkedAt": "2026-12-31",
       "status": "partial",
       "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001835632.json",
       "error": "HTTP Error 403: Forbidden",
@@ -469,7 +469,7 @@
     },
     {
       "entityId": "INTC",
-      "checkedAt": "2026-12-30",
+      "checkedAt": "2026-12-31",
       "status": "partial",
       "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000050863.json",
       "error": "HTTP Error 403: Forbidden",
