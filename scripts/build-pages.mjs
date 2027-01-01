@@ -1,6 +1,9 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { cashCSV, verify } from '../ui/financial-model.ts';
+const financials = JSON.parse(await readFile('ui/financials.json', 'utf8'));
+verify(financials);
 process.env.RESEARCH_STATIC_EXPORT = '1';
 await import('./build.mjs');
 const { default: worker } = await import('../dist/server/index.js');
@@ -41,15 +44,17 @@ const isApiPath = /(['"])(\/(?:sox\/)?api\/[a-z-]+)(?=\1)/g;
 const apiPaths = code => code.replace(isApiPath, (_, quote, path) => quote + base + path + '.json' + (path === '/api/cycle' ? '?v=' + cycleRevision : ''));
 const designRevision = createHash('sha256').update(await readFile('cycle-public/design.js')).digest('hex').slice(0, 12);
 const financialRevision = createHash('sha256').update(await readFile('cycle-public/chip-dso.json')).update(await readFile('cycle-public/chip-dso.js')).digest('hex').slice(0, 12);
+const capitalRevision = createHash('sha256').update(await readFile('cycle-public/financials.css')).digest('hex').slice(0, 12);
 const cycleRevision = createHash('sha256').update(await readFile('order-book-seed.json')).update(await readFile('cycle-inputs.json')).update(await readFile('cycle-public/app.js')).digest('hex').slice(0, 12);
 
 function adaptHtml(html, addNotice = true) {
   const adapted = apiPaths(html)
     .replace('<head>', '<head><meta name="research-pages-base" content="' + base + '">')
+    .replace('href="/cycle/financials.css"', 'href="/cycle/financials.css?v=' + capitalRevision + '"')
     .replace(/(src="\/cycle\/design\.js)(?:\?[^"]*)?"/g, '$1?v=' + designRevision + '"')
     .replace(/(src="\/cycle\/chip-dso\.js)(?:\?[^"]*)?"/g, '$1?v=' + financialRevision + '"')
     .replace(/(src="\/cycle\/app\.js)(?:\?[^"]*)?"/g, '$1?v=' + cycleRevision + '"')
-    .replace(/((?:href|src)=")(\/(?:cycle|sox)\/)/g, '$1' + base + '$2')
+    .replace(/((?:href|src)=")(\/(?:cycle|sox|financials)\/)/g, '$1' + base + '$2')
     .replaceAll("'/cycle/logo-", "'" + base + "/cycle/logo-");
   return addNotice ? adapted
     .replace('<main>', '<main>' + notice)
@@ -59,6 +64,7 @@ function adaptHtml(html, addNotice = true) {
 const pages = [
   ['/', 'index.html', 'panel.html'],
   ['/cycle/', 'cycle/index.html', 'cycle/panel.html'],
+  ['/financials/', 'financials/index.html', 'financials/panel.html'],
   ['/memory/', 'memory/index.html', 'memory/panel.html'],
   ['/sox/', 'sox/index.html', 'sox/panel.html'],
   ['/sox/timing.html', 'sox/timing.html', 'sox/timing-panel.html'],
@@ -69,7 +75,7 @@ for (const [route, shell, panel] of pages) {
   const panelPath = base + '/' + panel;
   await Promise.all([
     save(shell, adaptHtml(shellHtml).replace('href="?research-panel=1"', 'href="' + panelPath + '"')),
-    save(panel, adaptHtml(panelHtml, route !== '/memory/')
+    save(panel, adaptHtml(panelHtml, !['/memory/','/financials/'].includes(route))
       .replace('每3小时检查 · 以最近更新记录为准', 'GitHub Pages · 已保存的数据快照')
       .replace('后台每3小时检查公开历史表并核验报道，页面每60秒读取已保存快照。', '此页面读取发布时保存的数据快照。')
       .replace('已有后台任务每3小时检查公开来源。', 'GitHub Pages 提供发布时保存的快照。')),
@@ -89,5 +95,6 @@ await Promise.all(routes.map(async route => {
   if (route === '/sox/api/market') data.note = 'GitHub Pages · 已保存的日线快照';
   await save(route.slice(1) + '.json', JSON.stringify(data));
 }));
+await save('financials/cash-flows.csv', cashCSV(financials.companies));
 await save('.nojekyll', '');
 console.log('GitHub Pages snapshot built at ' + out + ' for ' + base + '/');

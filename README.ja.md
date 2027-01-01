@@ -32,6 +32,10 @@ GPUレンタル料金、クラウド事業者の信用リスク、受注残高�
 
 ![AIインフラ投資の主要指標を示す画面](./docs/screenshots/ai-cycle-ja.jpg)
 
+### [決算・財務](https://ripvanmickey.github.io/ai-credit-monitor/financials/)
+
+6社の連結営業CFと現金設備投資を四半期または直近4四半期で比較します。SEC開示資料、債務の返済予定、営業CFと金利の感応度を確認できます。決算データは市場価格とは別に検証・更新します。
+
 ## 半導体指数と定量戦略のバックテスト
 
 ### [フィラデルフィア半導体指数のバックテスト](https://ripvanmickey.github.io/ai-credit-monitor/sox/)

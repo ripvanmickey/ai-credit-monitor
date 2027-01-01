@@ -8,6 +8,23 @@ spec = importlib.util.spec_from_file_location('dtcc_collector', pathlib.Path(__f
 collector = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(collector)
 
+def preserve_history(study, prior):
+    """Keep older observations even on a same-window retry. Coverage is window-only."""
+    if not prior:
+        return
+    start = study['from']
+    archive_start = prior.get('historyFrom', prior['from'])
+    if archive_start >= start:
+        return
+    merged = {series['entityId']: series for series in study['series']}
+    for series in prior['series']:
+        older = [r for r in series['rows'] if r['asOf'] < start]
+        if older:
+            current = merged.setdefault(series['entityId'], {**series, 'rows': []})
+            current['rows'] = older + [r for r in current['rows'] if r['asOf'] >= start]
+    study['series'] = list(merged.values())
+    study['historyFrom'] = archive_start
+
 def refresh():
     path = pathlib.Path('.github/close-snapshot.json')
     state = json.loads(path.read_text())
@@ -27,16 +44,7 @@ def refresh():
         result.update(availableFiles=study['availableFiles'], requestedFiles=study['requestedFiles'])
         if study['availableFiles'] < study['requestedFiles'] * .8:
             raise ValueError('Less than 80% of public DTCC files accessible; saved study retained')
-        # Preserve archived history outside the correction window, and recalculate all rows inside it.
-        if prior and start.isoformat() > prior['from']:
-            merged = {series['entityId']: series for series in study['series']}
-            for series in prior.get('series', []):
-                older = [row for row in series['rows'] if row['asOf'] < start.isoformat()]
-                if older:
-                    current = merged.setdefault(series['entityId'], {**series, 'rows': []})
-                    current['rows'] = older + current['rows']
-            study['series'] = list(merged.values())
-            study['historyFrom'] = prior.get('historyFrom', prior['from'])
+        preserve_history(study, prior)
         state['cds']['tradeStudy'] = study
         result['status'] = 'ok' if study['availableFiles'] == study['requestedFiles'] else 'partial'
         result['summary'] = study['summary']

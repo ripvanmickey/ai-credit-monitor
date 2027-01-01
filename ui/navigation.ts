@@ -25,13 +25,14 @@ export function modulePath(path: string) {
   }
   if (path === '/index.html') return '/';
   if (path === '/cycle/index.html') return '/cycle/';
+  if (path === '/financials/index.html') return '/financials/';
   if (path === '/memory/index.html') return '/memory/';
   if (path === '/sox/index.html') return '/sox/';
   return path;
 }
 
 export function isResearchPage(path: string) {
-  return ['/', '/cycle/', '/memory/', '/sox/', '/sox/why-down.html', '/sox/timing.html'].includes(modulePath(path));
+  return ['/', '/cycle/', '/financials/', '/memory/', '/sox/', '/sox/why-down.html', '/sox/timing.html'].includes(modulePath(path));
 }
 
 export function linkDestination(event: MouseEvent, base: string) {

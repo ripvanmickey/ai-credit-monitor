@@ -5,9 +5,11 @@ import {Button} from './components/button';
 import {Select,SelectTrigger,SelectValue,SelectContent,SelectItem} from './components/select';
 import {isResearchPage,linkDestination,modulePath,panelURL,researchPath,startPanelNavigation} from './navigation';
 import {startComponentPolish} from './polish';
-import {Activity,ChartNoAxesCombined,Layers,MemoryStick,PanelLeft,Languages,TrendingUp} from 'lucide-react';
+import {Landmark,Activity,ChartNoAxesCombined,Layers,MemoryStick,PanelLeft,Languages,TrendingUp} from 'lucide-react';
+const financialTitles:Record<Language,string>={zh:'财报与融资',en:'Cash Flow & Debt',ja:'決算・財務'};
 const memoryTitles:Record<Language,string>={zh:'存储价格监测',en:'Memory Price Monitor',ja:'メモリ価格モニター'};
 function pageTitle(path:string,locale:Language){
+ if(path==='/financials/')return financialTitles[locale];
  if(path==='/memory/')return memoryTitles[locale];
  const title=path==='/sox/timing.html'?'量化抄底策略':path.startsWith('/sox')?'半导体指数回测':path.startsWith('/cycle')?'AI 建设见顶信号':'CDS 与信用利差监测';
  return translate(title,locale);
@@ -42,6 +44,7 @@ function Shell({path,closeMobile,locale}:{path:string;closeMobile:React.MutableR
   [
    {name:'CDS 与信用利差监测',url:'/',icon:Activity,active:path==='/'},
    {name:'AI 建设见顶信号',url:'/cycle/',icon:Layers,active:path.startsWith('/cycle')},
+   {name:financialTitles[locale],url:'/financials/',icon:Landmark,active:path==='/financials/'},
    {name:memoryTitles[locale],url:'/memory/',icon:MemoryStick,active:path==='/memory/'},
   ],
   [
@@ -65,7 +68,7 @@ function Shell({path,closeMobile,locale}:{path:string;closeMobile:React.MutableR
    <nav className="ui-sidebar-modules" style={{gap:16}} aria-label="研究模块">
     {linkGroups.map(links=><div className="ui-sidebar-modules" key={links[0].url}>
      {links.map(link=><a key={link.url} href={researchPath(link.url)} className="ui-sidebar-module"
-      data-no-i18n={link.url==='/memory/'?'':undefined} aria-label={link.name} aria-current={link.active?'page':undefined} title={open?undefined:link.name}>
+      data-no-i18n={['/memory/','/financials/'].includes(link.url)?'':undefined} aria-label={link.name} aria-current={link.active?'page':undefined} title={open?undefined:link.name}>
       <span className="ui-sidebar-module-media"><link.icon size={17} aria-hidden="true"/></span>
       {open&&<span className="ui-sidebar-module-title">{link.name}</span>}
      </a>)}
@@ -96,7 +99,7 @@ function Shell({path,closeMobile,locale}:{path:string;closeMobile:React.MutableR
  </>;
 }
 function SectionNav({path,locale}:{path:string;locale:Language}){
- if(path.startsWith('/sox')||path==='/memory/')return null;
+ if(path.startsWith('/sox')||path==='/memory/'||path==='/financials/')return null;
  const links=path.startsWith('/cycle')
   ?[['四项核心信号','#cards'],['算力租价','#gpu-rents'],['云厂商信用','#cloud-credit'],['订单兑现','#order-demand'],['回款质量','#chip-dso'],['查看规则与阈值','#rules']]
   :[['走势分析','#analysis'],['信用利差趋势','#trends'],['监测名单','#watchlist'],['风险动态','#events'],['数据口径','#method']];
@@ -206,6 +209,13 @@ if(!shell){
 startLocalization();
 if(!shell){
  startComponentPolish();
+ const financials=document.getElementById('financials-root');
+ if(financials){
+  void import('./financials').then(({mountFinancials})=>mountFinancials(financials)).catch(error=>{
+   console.error('Financials module could not load.',error);
+   financials.textContent={zh:'财报加载失败，请刷新页面。',en:'Unable to load financials. Reload the page.',ja:'決算データを読み込めません。再読み込みしてください。'}[getLanguage()];
+  });
+ }
  const memoryChart=document.querySelector('#memory-history-chart');
  if(memoryChart instanceof HTMLElement){
   void import('./memory-chart').then(({mountMemoryChart})=>mountMemoryChart(memoryChart)).catch(error=>{

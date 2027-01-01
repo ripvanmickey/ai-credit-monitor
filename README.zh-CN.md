@@ -32,6 +32,10 @@
 
 ![AI 建设见顶信号页面，显示产业观察指标](./docs/screenshots/ai-cycle.jpg)
 
+### [财报与融资](https://ripvanmickey.github.io/ai-credit-monitor/financials/)
+
+按单季或近四季比较六家公司的经营现金流、现金资本开支和自由现金流。可查阅 SEC 原始披露、债务到期分布，并调整现金流与融资成本假设。财报快照单独核验，更新频率与市场行情不同。
+
 ## 半导体与量化回测
 
 ### [费城半导体指数回测](https://ripvanmickey.github.io/ai-credit-monitor/sox/)

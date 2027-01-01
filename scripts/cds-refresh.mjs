@@ -2,6 +2,7 @@
 export function cdsSources(seed) {
   return seed.dailySources.map(source => ({ ...source, mirrorUrls: [...new Set([
     ...(source.mirrorUrls ?? []),
+    ...(source.entityId === 'AMZN' && source.ticker === 'AMZN5YUSAX' ? ['https://jp.investing.com/rates-bonds/amazon.com-inc-cds-5-year-usd-historical-data'] : []),
     ...(['AMD', 'AMZN', 'ORCL', 'SPCX'].includes(source.entityId) ? ['https://uk.investing.com' + new URL(source.url).pathname] : []),
     ...(source.entityId === 'MSFT' ? ['https://ph.investing.com/rates-bonds/microsoft-corp-cds-5-year-usd-historical-data'] : []),
   ])] }));

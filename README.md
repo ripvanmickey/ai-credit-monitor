@@ -32,6 +32,10 @@ Track GPU rental rates, cloud-provider credit, contract backlog, and chipmakersâ
 
 ![AI infrastructure cycle dashboard showing industry indicators](./docs/screenshots/ai-cycle-en.jpg)
 
+### [Cash Flow & Debt](https://ripvanmickey.github.io/ai-credit-monitor/financials/)
+
+Compare six issuersâ€™ consolidated operating cash flow and cash capital spending by quarter or trailing four quarters. Review filing dates, debt schedules and scenario sensitivities. This is a reviewed filing snapshot, updated separately from market prices.
+
 ## Semiconductor and Quantitative Backtests
 
 ### [Philadelphia Semiconductor Index Backtest](https://ripvanmickey.github.io/ai-credit-monitor/sox/)

@@ -1,14 +1,17 @@
 const json=(v,status=200)=>new Response(JSON.stringify(v),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const TRADE_UPDATE_PLAN={collector:'/api/dtcc-collector.py',instructions:'In addition to public tables and press reports, update tradeStudy using the stdlib Python collector served at collector path. Fetch the script with Site service access, save to a temporary task directory and run python3 collector.py --days 67 --output trade-study.json. Script requests only public DTCC SEC credit files, four parallel downloads, no API keys. Once per UTC day is sufficient if tradeStudy.to already equals yesterday UTC; still check public tables/news every scheduled run. Use a clean task cache or re-download the recent 15 report days to catch corrections. Assign parsed result to payload.tradeStudy, preserving observations and events. On collector error or under 80% source coverage preserve prior tradeStudy, set partial/failed and report source failure. NEVER turn fixed coupons, upfront fees, short tenor CDS or model estimates into five-year market spreads. Current protocol reconciles in-window CORR/EROR and filters senior USD non-package single names with 4.4-5.6 remaining years and an explicit spread; output medians are disclosed-trade statistics, not daily closes. Keep unknown restructuring null. Read back /api/analysis tradeSeries and coverage after PUT.'};
 const read=async env=>{let p;if(!env.BUCKET)p={...SEED,persistence:'unavailable'};else {const o=await env.BUCKET.get('snapshot.json');p=o?JSON.parse(await o.text()):{...SEED,persistence:'not_initialized'};}return {...p,entities:SEED.entities,dailySources:SEED.dailySources,reportSources:SEED.reportSources,tradeStudy:p.tradeStudy||SEED.tradeStudy};};
-function validateTradeStudy(s){
+function validateTradeStudy(s,prior){
  if(!s)return;
  if(s.schemaVersion!==1||!Array.isArray(s.series)||s.series.length>16||!Array.isArray(s.files)||s.files.length>101||s.availableFiles!==s.files.filter(f=>f.status==='ok').length||s.availableFiles<s.files.length*.8||!Number.isFinite(Date.parse(s.checkedAt)))throw Error('invalid DTCC coverage');
  const entities=new Set(SEED.entities.map(e=>e.id));const seen=new Set();
+ const historyFrom=s.historyFrom??s.from;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(historyFrom)||!Number.isFinite(Date.parse(historyFrom))||historyFrom>s.from)throw Error('invalid archive date');
  for(const series of s.series){
-  if(!entities.has(series.entityId)||seen.has(series.entityId)||series.measurement!=='trade_median'||series.tenor!=='approx5Y'||series.currency!=='USD'||series.seniority!=='senior'||!Array.isArray(series.rows)||!series.rows.length||series.rows.length>101)throw Error('invalid DTCC series');seen.add(series.entityId);
+  const archived=new Map((prior?.series?.find(x=>x.entityId===series.entityId)?.rows??[]).filter(row=>row.asOf<s.from).map(row=>[row.asOf,row]));
+  if(!entities.has(series.entityId)||seen.has(series.entityId)||series.measurement!=='trade_median'||series.tenor!=='approx5Y'||series.currency!=='USD'||series.seniority!=='senior'||!Array.isArray(series.rows)||!series.rows.length||series.rows.length>101+archived.size)throw Error('invalid DTCC series');seen.add(series.entityId);
   let previous='';const trades=new Set();for(const r of series.rows){
-   if(!/^\d{4}-\d{2}-\d{2}$/.test(r.asOf)||r.asOf<=previous||r.asOf<s.from||r.asOf>s.to||!Number.isFinite(r.value)||r.value<=0||r.value>=10000||!Number.isFinite(r.tradeLow)||!Number.isFinite(r.tradeHigh)||r.tradeLow>r.value||r.tradeHigh<r.value||!Array.isArray(r.tradeIds)||!r.tradeIds.length||r.tradeCount!==r.tradeIds.length||new Set(r.tradeIds).size!==r.tradeIds.length||r.tradeIds.some(id=>typeof id!=='string'||trades.has(id))||!Array.isArray(r.sourceUrls)||!r.sourceUrls.length||r.sourceUrls.some(url=>!/^https:\/\/pddata\.dtcc\.com\/ppd\/api\/report\/cumulative\/sec\/SEC_CUMULATIVE_CREDITS_\d{4}_\d{2}_\d{2}\.zip$/.test(url)))throw Error('invalid DTCC median/provenance');
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(r.asOf)||r.asOf<=previous||r.asOf<historyFrom||(r.asOf<s.from&&JSON.stringify(archived.get(r.asOf))!==JSON.stringify(r))||r.asOf>s.to||!Number.isFinite(r.value)||r.value<=0||r.value>=10000||!Number.isFinite(r.tradeLow)||!Number.isFinite(r.tradeHigh)||r.tradeLow>r.value||r.tradeHigh<r.value||!Array.isArray(r.tradeIds)||!r.tradeIds.length||r.tradeCount!==r.tradeIds.length||new Set(r.tradeIds).size!==r.tradeIds.length||r.tradeIds.some(id=>typeof id!=='string'||trades.has(id))||!Array.isArray(r.sourceUrls)||!r.sourceUrls.length||r.sourceUrls.some(url=>!/^https:\/\/pddata\.dtcc\.com\/ppd\/api\/report\/cumulative\/sec\/SEC_CUMULATIVE_CREDITS_\d{4}_\d{2}_\d{2}\.zip$/.test(url)))throw Error('invalid DTCC median/provenance');
    previous=r.asOf;for(const id of r.tradeIds)trades.add(id);
   }
  }
@@ -33,7 +36,7 @@ function validate(p,previous){
   if(p.mode!=='public_reports'||!['ok','partial','failed'].includes(p.checkStatus))throw Error('invalid mode/status');
   if(typeof p.checkNote!=='string'||p.checkNote.length>1000)throw Error('checkNote invalid');
   if(!Array.isArray(p.observations)||p.observations.length>5000||!Array.isArray(p.events)||p.events.length>200)throw Error('invalid arrays');
-  validateTradeStudy(p.tradeStudy);
+  validateTradeStudy(p.tradeStudy,previous.tradeStudy);
   const entities=new Set(SEED.entities.map(e=>e.id)), ids=new Set();
   for(const o of p.observations){
     if(!o.id||ids.has(o.id)||!entities.has(o.entityId)||!/^\d{4}-\d{2}-\d{2}$/.test(o.asOf)||!Number.isFinite(Date.parse(o.asOf))||Date.parse(o.asOf)>Date.now()+86400000||!Number.isFinite(o.value)||o.value<0||o.value>100000||!['=','>','~','<'].includes(o.operator)||o.kind!=='reported')throw Error('invalid observation');
@@ -45,17 +48,20 @@ function validate(p,previous){
     }
   }
   for(const o of previous.observations){if(!ids.has(o.id))throw Error('historical observations cannot be deleted');const n=p.observations.find(v=>v.id===o.id);if(JSON.stringify(n)!==JSON.stringify(o))throw Error('historical observations immutable; append a correction with a new id');}
-  const eventIds=new Set();for(const e of p.events){if(!e.id||eventIds.has(e.id)||!entities.has(e.entityId)||!/^https:\/\//.test(e.url)||!e.title||!e.summary||!/^\d{4}-\d{2}-\d{2}$/.test(e.date))throw Error('invalid event');eventIds.add(e.id);}
+  // The curated industry feed contains sector-wide events with no single issuer.
+  const sectorEvents=new Set(SEED.events.filter(e=>e.entityId===undefined).map(e=>JSON.stringify(e)));
+  const eventIds=new Set();for(const e of p.events){if(!e.id||eventIds.has(e.id)||(!entities.has(e.entityId)&&!sectorEvents.has(JSON.stringify(e)))||!/^https:\/\//.test(e.url)||!e.title||!e.summary||!/^\d{4}-\d{2}-\d{2}$/.test(e.date))throw Error('invalid event');eventIds.add(e.id);}
 }
 export default {async fetch(request,env,ctx={waitUntil:()=>{}}){
  try{
   const u=new URL(request.url);
-  const isResearchPage=['/','/index.html','/sox/','/sox/index.html','/sox/why-down.html','/sox/timing.html','/cycle/','/cycle/index.html','/memory/','/memory/index.html'].includes(u.pathname);
+  const isResearchPage=['/','/index.html','/sox/','/sox/index.html','/sox/why-down.html','/sox/timing.html','/cycle/','/cycle/index.html','/memory/','/memory/index.html','/financials/','/financials/index.html'].includes(u.pathname);
   if(isResearchPage && u.searchParams.get('research-panel')!=='1' && ['GET','HEAD'].includes(request.method)){
    return new Response(request.method==='HEAD'?null:SHELL_HTML,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
   }
   if(u.pathname==='/sox')return Response.redirect(u.origin+'/sox/',302);
   if(u.pathname.startsWith('/sox/')){const target=new URL(request.url);target.pathname=target.pathname.slice(4);return SOX_WORKER.fetch(new Request(target,request),env,ctx);}
+  if(u.pathname==='/financials')return Response.redirect(u.origin+'/financials/',302);
   if(u.pathname==='/memory')return Response.redirect(u.origin+'/memory/',302);
   if(u.pathname==='/cycle')return Response.redirect(u.origin+'/cycle/',302);
   if(u.pathname==='/api/cycle'&&request.method==='GET'){
@@ -93,8 +99,8 @@ export default {async fetch(request,env,ctx={waitUntil:()=>{}}){
    const next={...p,bonds:BOND_SEED.bonds};await env.BUCKET.put('bond-spreads.json',JSON.stringify(next),{httpMetadata:{contentType:'application/json'}});return json({saved:true,revision:next.revision});
   }
   if(u.pathname==='/api/bond-spreads/raw'&&request.method==='GET')return json(await readBonds(env));
-  if(u.pathname.startsWith('/cycle/')||u.pathname==='/memory/'||u.pathname==='/memory/index.html'){
-   const path=u.pathname.startsWith('/memory/')?'/cycle/memory.html':u.pathname==='/cycle/'?'/cycle/index.html':u.pathname;
+  if(u.pathname.startsWith('/cycle/')||u.pathname==='/memory/'||u.pathname==='/memory/index.html'||u.pathname==='/financials/'||u.pathname==='/financials/index.html'){
+   const path=u.pathname.startsWith('/financials/')?'/cycle/financials.html':u.pathname.startsWith('/memory/')?'/cycle/memory.html':u.pathname==='/cycle/'?'/cycle/index.html':u.pathname;
    if(!CYCLE_ASSETS[path])return json({error:'Not found'},404);
    const contentTypes = {
     css: 'text/css; charset=utf-8',

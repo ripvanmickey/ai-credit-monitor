@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 import { latestClosedSession } from './market-calendar.mjs';
-import { cdsObservation, parseCdsHistory, refreshCdsDaily, cdsCoverage } from './cds-refresh.mjs';
+import { cdsSources, cdsObservation, parseCdsHistory, refreshCdsDaily, cdsCoverage } from './cds-refresh.mjs';
 const source = { entityId: 'INTC', ticker: 'INTC5YUSAX', url: 'https://www.investing.com/rates-bonds/intel-corp-cds-5-year-usd-historical-data', sourceId: 'investing', tenor: '5Y', currency: 'USD' };
 const fixtureSeed = { dailySources: [source], entities: [{ id: 'INTC', name: 'Intel' }] };
 const row = (date, close, open = close) => `<tr><td>${date}</td><td>${close}</td><td>${open}</td><td>${Math.max(close, open)}</td><td>${Math.min(close, open)}</td><td>+0.46%</td></tr>`;
@@ -71,3 +71,11 @@ try {
   assert.equal(saved.cds.dailyCheck.sources[0].status, 'unavailable');
 } finally { await rm(directory, { recursive: true, force: true }); }
 console.log('CDS refresh tests passed, including independent checks when equity closes are already current.');
+
+const amzn = { ...source, entityId: 'AMZN', ticker: 'AMZN5YUSAX',
+  url: 'https://www.investing.com/rates-bonds/amazon.com-inc-cds-5-year-usd-historical-data' };
+const registered = cdsSources({dailySources:[amzn,source]});
+const japan = 'https://jp.investing.com/rates-bonds/amazon.com-inc-cds-5-year-usd-historical-data';
+assert(registered[0].mirrorUrls.includes(japan));
+assert(!registered[1].mirrorUrls.includes(japan));
+assert.deepEqual(cdsSources({dailySources:registered}), registered);

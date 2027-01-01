@@ -1,4 +1,36 @@
 {
+  "证据不完整，暂不能确认反转": {
+    "en": "Insufficient evidence to confirm a reversal",
+    "ja": "根拠が不足しており、反転は未確認"
+  },
+  "当前未达共振阈值": {
+    "en": "Joint warning threshold not reached",
+    "ja": "複合警戒の基準に未到達"
+  },
+  "出现局部压力": {
+    "en": "Localized pressure detected",
+    "ja": "一部で圧力が発生"
+  },
+  "多项预警，仍有证据缺口": {
+    "en": "Multiple warnings with gaps in the data",
+    "ja": "複数の警戒シグナルあり、データ不足"
+  },
+  "多项预警，等待交叉验证": {
+    "en": "Multiple warnings awaiting confirmation",
+    "ja": "複数の警戒シグナルあり、相互確認待ち"
+  },
+  "出现跨维度风险共振": {
+    "en": "Risk signals coincide across indicators",
+    "ja": "複数の指標でリスクが同時に上昇"
+  },
+  "四项风险共振": {
+    "en": "All four risk signals coincide",
+    "ja": "4指標すべてでリスクが同時に上昇"
+  },
+  "查看现金流与债务到期分布 →": {
+    "en": "Explore cash flows and debt maturities →",
+    "ja": "キャッシュフローと債務の返済期日を見る →"
+  },
   "SoftBank五年期CDS升至501bp；AI信用保护成本再承压": {
     "en": "SoftBank five-year CDS reaches 501bp as AI credit protection costs rise",
     "ja": "ソフトバンクGの5年CDSが501bpに上昇、AI関連の信用保護コストが再び上昇"
