@@ -7,7 +7,7 @@ export type Issuer = {
   ticker:string, name:string, logo:string, yearEnd:number, currency:string, reports:Record<string,Filing>, ytd:Report[],
   check:{date:string, status:string, source:string|null, lastSuccess:string|null, updated?:string},
   balance:{asOf:string, cash:number, currentAssets:number|null, currentLiabilities:number|null, assets:number,
-    liabilities:number[], equity:number, endingCash:number|null, restricted:number[], rounding:number, sheetRounding?:number},
+    liabilities:number[], equity:number, endingCash:number|null, restricted:number[], rounding:number},
   maturity?:{asOf:string, scope:string, year:number, calendar?:boolean, amounts:number[], total:number}
 };
 export type Point = Flow & {end:string, refs:string[], fcf:number, spend:number|null, intensity:number, margin:number};
@@ -67,7 +67,13 @@ function validSource(c:Issuer,end:string,f:Filing){
   const edgar=url.host==='www.sec.gov'&&!!info.cik&&
     new RegExp('^/Archives/edgar/data/'+info.cik+'/\\d{18}/[\\w.-]+\\.html?$').test(url.pathname);
   const issuer=(info.sources as string[]).some(s=>f.url.startsWith('https://'+s+'/'));
-  if(f.via&&(!edgar||c.ticker!=='DLR'||f.via!=='https://fundamentalfinance.com/companies/DLR'))return false;
+  if(f.via!==undefined){
+    if(!edgar||!('archive' in info)||!['10-Q','10-K'].includes(f.form))return false;
+    const id=url.pathname.split('/').at(-2)!;
+    const accession=[id.slice(0,10),id.slice(10,12),id.slice(12)].join('-');
+    if(f.via!=='https://companiesmarketcap.com/'+info.archive+'/sec-reports-'+
+        f.form.replace('-','').toLowerCase()+'/'+accession+'/')return false;
+  }
   if(f.form==='FWP')return edgar&&c.ticker==='SPCX';
   if(f.form==='IFRS')return issuer&&c.ticker==='SFTBY';
   if(f.form==='IR')return issuer&&c.ticker!=='SFTBY';
@@ -109,10 +115,8 @@ export function verify(data:{units:string,reviewed:string,companies:Issuer[]},ex
     }
     const b=c.balance,d=c.maturity;
     check(b.asOf===rows.at(-1)?.end&&!!c.reports[b.asOf]&&c.ytd.at(-1)?.ref===b.asOf,'balance date');
-    const tolerance=b.sheetRounding??0;
-    check(Number.isFinite(tolerance)&&tolerance>=0&&tolerance<=(c.reports[b.asOf].via?2:0)&&
-      [b.cash,b.assets,b.equity,...b.liabilities].every(Number.isFinite)&&b.assets>0&&b.cash>=0&&b.cash<=b.assets&&
-      b.liabilities.length>0&&b.liabilities.every(x=>x>=0)&&Math.abs(sum(b.liabilities)+b.equity-b.assets)<=tolerance+.00001,'balance sheet');
+    check([b.cash,b.assets,b.equity,...b.liabilities].every(Number.isFinite)&&b.assets>0&&b.cash>=0&&b.cash<=b.assets&&
+      b.liabilities.length>0&&b.liabilities.every(x=>x>=0)&&Math.abs(sum(b.liabilities)+b.equity-b.assets)<=.00001,'balance sheet');
     check(b.currentAssets===null||b.currentLiabilities===null?
       c.ticker==='DLR'&&b.currentAssets===null&&b.currentLiabilities===null:
       Number.isFinite(b.currentAssets)&&Number.isFinite(b.currentLiabilities)&&b.currentAssets>=b.cash&&
@@ -129,7 +133,7 @@ export function verify(data:{units:string,reviewed:string,companies:Issuer[]},ex
 
 export function cashCSV(companies:Issuer[]){
   const lines=[['ticker','period_end','view','revenue_m','ocf_m','cash_capex_m','fcf_m','capex_over_ocf_pct',
-    'capex_over_revenue_pct','fcf_margin_pct','source_period_ends','source_filing_dates','filings','currency','source_types','rounded_source']];
+    'capex_over_revenue_pct','fcf_margin_pct','source_period_ends','source_filing_dates','filings','currency','source_types','filing_copies']];
   for(const c of companies)for(const rolling of [false,true])for(const row of series(c,rolling)){
     const filings=row.refs.map(d=>c.reports[d]);
     lines.push([c.ticker,row.end,rolling?'TTM':'Q',String(row.revenue),String(row.ocf),String(row.capex),String(row.fcf),

@@ -54,7 +54,7 @@ class Facts:
             return self.get(*names, start=start, end=end)
         revenue = flow(*REVENUE)
         ocf = flow("NetCashProvidedByUsedInOperatingActivities")
-        if ticker == "NVDA":
+        if ticker in ("NVDA", "AMZN"):
             capex = flow("PaymentsToAcquireProductiveAssets", PPE)
         elif ticker == "CRWV":
             capex = flow(PPE, "PaymentsToAcquirePropertyPlantAndEquipmentAndCapitalizedInternalUseSoftware")
@@ -105,7 +105,7 @@ class Facts:
             # Reconcile all separately disclosed liability lines. Never compute
             # a balancing plug as assets minus equity.
             extra = {"AMD": ["OperatingLeaseLiabilityNoncurrent", "DeferredIncomeTaxLiabilitiesNet"],
-                     "INTC": [], "AMZN": ["OperatingLeaseLiabilityNoncurrent"]}.get(ticker)
+                     "INTC": [], "AMZN": ["LeaseLiabilityNoncurrent"]}.get(ticker)
             require(extra is not None, "no liability subtotal")
             debts = [current, b("LongTermDebtNoncurrent"), b("OtherLiabilitiesNoncurrent"), *map(b, extra)]
         redeemable = opt("TemporaryEquityCarryingAmountIncludingPortionAttributableToNoncontrollingInterests",
@@ -133,20 +133,28 @@ class Facts:
                             equity, ending, restricted, tolerance)
 
 
-def inline(raw, ticker, end, form):
+def inline(raw, ticker, end, form, *, archive_url=None, filed=None):
     doc = html.fromstring(raw, parser=html.HTMLParser(encoding="utf-8", no_network=True))
+    # Filing copies on CompaniesMarketCap omit XML namespace prefixes.
+    # Keep the normal filing, currency and context filters on this path.
+    if archive_url:
+        require(doc.xpath('//link[@rel="canonical"]/@href') == [archive_url], "wrong archived accession")
+        dates = [s.removeprefix("Submitted on ") for s in doc.xpath('//li[@aria-current="page"]/text()')
+                 if s.startswith("Submitted on ")]
+        require(not dates or dates == [filed], "archived filing date mismatch")
+    ix, x = ("", "") if archive_url else ("ix:", "xbrli:")
     labels = {e.get("name", "").split(":")[-1]: " ".join(e.text_content().split())
-              for e in doc.iter("ix:nonnumeric")}
-    issuers = {int(e.text_content().strip()) for e in doc.iter("ix:nonnumeric")
+              for e in doc.iter(ix + "nonnumeric")}
+    issuers = {int(e.text_content().strip()) for e in doc.iter(ix + "nonnumeric")
                if e.get("name") == "dei:EntityCentralIndexKey" and e.text_content().strip().isdigit()}
     require(CIKS[ticker] in issuers and
             labels["DocumentType"] == form and iso(labels["DocumentPeriodEndDate"]) == end,
             "XBRL document identity")
-    units = {e.get("id") for e in doc.iter("xbrli:unit")
+    units = {e.get("id") for e in doc.iter(x + "unit")
              if e.text_content().strip().lower() == "iso4217:usd"}
     periods = {}
-    for context in doc.iter("xbrli:context"):
-        if next(context.iter("xbrli:segment", "xbrli:scenario"), None) is not None:
+    for context in doc.iter(x + "context"):
+        if next(context.iter(x + "segment", x + "scenario"), None) is not None:
             continue
         fields = {e.tag.split(":")[-1]: (e.text or "").strip() for e in context.iter()
                   if isinstance(e.tag, str)}
@@ -154,7 +162,7 @@ def inline(raw, ticker, end, form):
             continue
         periods[context.get("id")] = (fields.get("startdate"), fields.get("enddate") or fields.get("instant"))
     facts = Facts()
-    for item in doc.iter("ix:nonfraction"):
+    for item in doc.iter(ix + "nonfraction"):
         period = periods.get(item.get("contextref"))
         if not period or item.get("unitref") not in units or item.get("xsi:nil") == "true":
             continue
@@ -204,7 +212,7 @@ def from_issuer_docs(links, company, fetch):
             continue
         if filing["form"].endswith("/A"):
             raise ReviewRequired("amended filing requires review")
-        if end == last and company["reports"][last]["form"] == filing["form"] and not company["reports"][last].get("via"):
+        if end == last and company["reports"][last]["form"] == filing["form"]:
             continue
         try:
             value = statement(fetch(end, filing), company, end, filing)
@@ -212,4 +220,6 @@ def from_issuer_docs(links, company, fetch):
             if latest > last:
                 raise PendingReport(latest, err) from err
             raise
+        if filing.get("via"):
+            value["filing"]["via"] = filing["via"]
         yield value

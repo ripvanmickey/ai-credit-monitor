@@ -1,11 +1,12 @@
 """Official IR distributions for companies with investor-hosted earnings tables."""
+from contextlib import contextmanager
 import datetime as dt
 import re
 from urllib.parse import urljoin
 
 from lxml import html
 
-from .common import (amount, fiscal, iso, make_balance, month_end, pdf_text,
+from .common import (PendingReport, ReviewRequired, amount, fiscal, iso, make_balance, month_end, pdf_text,
                      report, require, safe_url, serial)
 from .international import row
 
@@ -15,7 +16,6 @@ FEEDS = {
     "ORCL": ("investor.oracle.com", r"^Oracle Announces .*(?:Quarter|Q[1-4]).*Results", 25),
     "CRWV": ("investors.coreweave.com", r"^CoreWeave Reports .*Quarter.*Results", 30),
     "NVDA": ("investor.nvidia.com", r"^NVIDIA Announces Financial Results for .*Quarter", 45),
-    "SPCX": ("ir.spacex.com", r"^SpaceX Reports .*Quarter.*Results", 12),
 }
 GOOGLE = ("https://abc.xyz/feed/FinancialReport.svc/GetFinancialReportList?"
           "LanguageId=1&financialReportDateFilter=3&pageSize=8&pageNumber=0")
@@ -189,8 +189,14 @@ def spacex(text, filed, url):
             period_label(end) + ", " + end[:4] in text, "SpaceX document mismatch")
     def b(key):
         return row(text, key, occurrence=0)[0]
-    n = 2 if fiscal(end, 12) == 1 else 4
-    rev = row(text, "Revenue", n, " Costs and expenses", occurrence=0)[-2]
+    q = fiscal(end, 12)
+    if q == 4 and "FORM 10-K" in text[:200]:
+        year = int(end[:4])
+        # Annual financial statements have no separate quarterly columns.
+        header = f"December 31, {year} {year-1} {year-2} Revenue"
+        rev = row(text, header, 3, " Costs and expenses", occurrence=0)[0]
+    else:
+        rev = row(text, "Revenue", 2 if q == 1 else 4, " Costs and expenses", occurrence=0)[-2]
     op = b(r"Net cash provided by (?:\(used in\) )?operating activities")
     spend = -b(r"Purchases of property, plant, and equipment(?: \(related part[^)]{1,160}\))?")
     restricted = []
@@ -205,6 +211,71 @@ def spacex(text, filed, url):
     return report(end, filed, url, "IR", rev, op, spend, balance)
 
 
+@contextmanager
+def announced(end):
+    """Don't report an older index as current when a newer announcement is unreadable."""
+    try:
+        yield
+    except (ReviewRequired, PendingReport):
+        raise
+    except Exception as err:
+        raise PendingReport(end, err) from err
+
+
+def spacex_filing(client, end, url):
+    require(url.startswith(("https://s21.q4cdn.com/184289198/",
+                            "https://d18rn0p25nwr6d.cloudfront.net/CIK-0001181412/")),
+            "wrong SpaceX attachment")
+    text = pdf_text(client.read(url))
+    form = "10-K" if end.endswith("12-31") else "10-Q"
+    if "FORM " + form + "/A" in text[:200]:
+        raise ReviewRequired("amended filing requires review")
+    signature = re.search(r"Date: (" + DATE + r") By: /s/", text)
+    require(signature and "SPACE EXPLORATION TECHNOLOGIES CORP" in text.upper() and
+            "FORM " + form in text[:200] and period_label(end) + ", " + end[:4] in text[:500],
+            "unmatched SpaceX filing")
+    filed = iso(signature[1])
+    require(period_for(filed, 12) == end, "SpaceX signature and filing period disagree")
+    result = spacex(text, filed, url)
+    result["filing"]["form"] = form
+    return result
+
+
+def quarterly_pdfs(client, company):
+    space = company["ticker"] == "SPCX"
+    last = company["ytd"][-1]["end"]
+    feed = GOOGLE.replace("abc.xyz", "ir.spacex.com") if space else GOOGLE
+    found = {}
+    for item in client.json(feed)["GetFinancialReportListResult"]:
+        name = re.match(r"^(First|Second|Third|Fourth) Quarter (20\d\d)", item["ReportTitle"])
+        if not name:
+            continue
+        q = ["First", "Second", "Third", "Fourth"].index(name[1]) + 1
+        end = month_end(int(name[2]), q * 3)
+        if end >= last:
+            found[end] = item
+    require(found, "stale quarterly report list")
+    for end, item in sorted(found.items()):
+        docs = {doc["DocumentCategory"]: doc["DocumentPath"] for doc in item["Documents"]}
+        if end == last and space and company["reports"][last]["form"] in ("10-Q", "10-K"):
+            continue
+        with announced(end):
+            if space:
+                # The signed 10-Q/10-K can follow the earnings release by several days.
+                signed = next((docs[k] for k in ("filing", "tenq", "tenk") if k in docs), None)
+                if signed:
+                    yield spacex_filing(client, end, signed)
+                    continue
+                url = docs["news"]
+                require(url.startswith("https://s21.q4cdn.com/184289198/"), "unexpected SpaceX release URL")
+                filed = dt.datetime.strptime(item["ReportDate"].split()[0], "%m/%d/%Y").date().isoformat()
+                require(period_for(filed, 12) == end, "SpaceX release period mismatch")
+                yield spacex(pdf_text(client.read(url)), filed, url)
+            else:
+                url = docs["news"]
+                require(url.startswith("https://s206.q4cdn.com/479360582/"), "unknown Alphabet PDF")
+                yield google(pdf_text(client.read(url)), end, url)
+
 
 def releases(client, company):
     """Return reports in time order, including a re-check of the current period."""
@@ -215,7 +286,11 @@ def releases(client, company):
         require(re.fullmatch(r"https://www.microsoft.com/en-us/investor/earnings/fy-\d{4}-q[1-4]/press-release-webcast/?",
                              url, re.I), "unexpected Microsoft IR link")
         doc = parse_html(raw)
-        yield table_statement(company, doc, dates(doc)[0], url)
+        filed = dates(doc)[0]
+        end = period_for(filed, company["yearEnd"])
+        require(end >= last, "stale Microsoft report")
+        with announced(end):
+            yield table_statement(company, doc, filed, url)
     elif ticker == "AVGO":
         doc = parse_html(client.read(AVGO))
         urls = list(dict.fromkeys(urljoin(AVGO, href) for href in doc.xpath("//a/@href")
@@ -225,30 +300,15 @@ def releases(client, company):
         for url in urls[:4]:
             page = parse_html(client.read(url))
             filed = page.xpath('//meta[@name="date"]/@content')[0][:10]
-            result = table_statement(company, page, filed, url)
+            with announced(period_for(filed, company["yearEnd"])):
+                result = table_statement(company, page, filed, url)
             found.append(result)
             if result["flow"]["end"] <= last:
                 break
+        require(found[0]["flow"]["end"] >= last, "stale Broadcom index")
         yield from reversed(found)
-    elif ticker == "GOOGL":
-        found = {}
-        periods = set()
-        for item in client.json(GOOGLE)["GetFinancialReportListResult"]:
-            name = re.match(r"^(First|Second|Third|Fourth) Quarter (20\d\d)", item["ReportTitle"])
-            if not name:
-                continue
-            q = ["First", "Second", "Third", "Fourth"].index(name[1]) + 1
-            end = month_end(int(name[2]), q * 3)
-            news = [d["DocumentPath"] for d in item["Documents"] if d["DocumentCategory"] == "news"]
-            periods.add(end)
-            if not news:
-                continue
-            require(news[0].startswith("https://s206.q4cdn.com/479360582/"), "unknown Alphabet PDF")
-            found[end] = news[0]
-        require(found and max(found) >= last and max(found) == max(periods), "stale Alphabet index")
-        for end, url in sorted(found.items()):
-            if end >= last:
-                yield google(pdf_text(client.read(url)), end, url)
+    elif ticker in ("GOOGL", "SPCX"):
+        yield from quarterly_pdfs(client, company)
     else:
         host, pattern, _ = FEEDS[ticker]
         candidates = []
@@ -260,45 +320,7 @@ def releases(client, company):
                 candidates.append((filed, item))
         require(candidates, "no current earnings release in issuer feed")
         for filed, item in sorted(candidates, key=lambda pair: pair[0]):
-            if ticker == "SPCX":
-                if period_for(filed, 12) == last:
-                    continue
-                link = item["LinkToDetailPage"]
-                require(link.startswith("/files/") and link.endswith(".pdf"), "SpaceX release PDF missing")
-                url = "https://s21.q4cdn.com/184289198" + link
-                try:
-                    result = spacex(pdf_text(client.read(url)), filed, url)
-                except (ValueError, OSError):
-                    # Some press releases give only summary cash flows. Use
-                    # the signed filing from the same issuer's quarterly list.
-                    result = spacex_filing(client, filed)
-                yield result
-            else:
+            with announced(period_for(filed, company["yearEnd"])):
                 url = urljoin("https://" + host, item["LinkToDetailPage"])
                 require(url.startswith("https://" + host + "/"), "unexpected release URL")
                 yield table_statement(company, parse_html(item["Body"]), filed, url)
-
-
-
-def spacex_filing(client, released):
-    end = period_for(released, 12)
-    listing = GOOGLE.replace("abc.xyz", "ir.spacex.com")
-    for item in client.json(listing)["GetFinancialReportListResult"]:
-        if item["ReportDate"].split()[0] != dt.date.fromisoformat(released).strftime("%m/%d/%Y"):
-            continue
-        for doc in item["Documents"]:
-            if doc["DocumentCategory"] not in ("filing", "tenq", "tenk"):
-                continue
-            url = doc["DocumentPath"]
-            require(url.startswith(("https://s21.q4cdn.com/184289198/",
-                                    "https://d18rn0p25nwr6d.cloudfront.net/CIK-0001181412/")),
-                    "wrong SpaceX attachment")
-            text = pdf_text(client.read(url))
-            signature = re.search(r"Date: (" + DATE + r") By: /s/", text)
-            require(signature and "SPACE EXPLORATION TECHNOLOGIES CORP" in text.upper() and
-                    "FORM 10-" in text[:200] and period_label(end) + ", " + end[:4] in text[:500],
-                    "unmatched SpaceX filing")
-            result = spacex(text, iso(signature[1]), url)
-            result["filing"]["form"] = "10-K" if end.endswith("12-31") else "10-Q"
-            return result
-    raise ValueError("signed SpaceX statement not available")

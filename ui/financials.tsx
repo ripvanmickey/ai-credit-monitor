@@ -39,8 +39,11 @@ function Logo({c}:{c:Issuer}){
 }
 function FilingLink({c,date,full=false}:{c:Issuer,date:string,full?:boolean}){
   const f=c.reports[date];
-  return <a href={f.url} target="_blank" rel="noopener noreferrer" title={c.name+' · '+date+' · '+f.filed}>
-    {f.form==='IR'?tr('业绩稿','Release','決算発表'):f.form} {full?f.filed:date}<ArrowUpRight size={13} aria-hidden/></a>;
+  return <><a href={f.url} target="_blank" rel="noopener noreferrer" title={c.name+' · '+date+' · '+f.filed}>
+    {f.form==='IR'?tr('业绩稿','Release','決算発表'):f.form} {full?f.filed:date}<ArrowUpRight size={13} aria-hidden/></a>
+    {f.via&&<> <a href={f.via} target="_blank" rel="noopener noreferrer" title="CompaniesMarketCap.com">
+      {tr('文件副本','Filing copy','開示写し')}<ArrowUpRight size={13} aria-hidden/></a></>}
+  </>;
 }
 function Sources({c,row}:{c:Issuer,row:Point}){
   return <div className="fin-sources"><span>{tr('本期依据（报告期末）','Current sources by period end','当期の出所（期末日）')}</span>
@@ -52,11 +55,11 @@ function statusName(c:Issuer){
   if(c.check.updated===c.check.date)return tr('已更新','Updated','更新済み');
   return tr('已检查','Checked','確認済み');
 }
-function checkSource(source:string|null){
-  switch(source){
+function checkSource(c:Issuer){
+  switch(c.check.source){
     case 'sec': return 'SEC EDGAR';
     case 'issuer': return tr('公司披露','Issuer releases','企業開示');
-    case 'mirror': return <a href="https://fundamentalfinance.com/companies/DLR" target="_blank" rel="noopener noreferrer">Fundamental Finance<ArrowUpRight size={12}/></a>;
+    case 'mirror': return <a href={'https://fundamentalfinance.com/companies/'+c.ticker} target="_blank" rel="noopener noreferrer">Fundamental Finance<ArrowUpRight size={12}/></a>;
     default: return '—';
   }
 }
@@ -79,7 +82,7 @@ function Collection({choose}:{choose:(c:Issuer)=>void}){
         <tbody>{[...companies].sort((a,b)=>Number(a.check.status==='ok')-Number(b.check.status==='ok')).map(c=>
           <tr key={c.ticker}>
             <th scope="row"><button className="fin-company" onClick={e=>{e.currentTarget.closest('details')?.removeAttribute('open');choose(c)}}><Logo c={c}/>{c.ticker}</button></th>
-            <td>{c.balance.asOf}</td><td><FilingLink c={c} date={c.balance.asOf} full/></td><td>{checkSource(c.check.source)}</td>
+            <td>{c.balance.asOf}</td><td><FilingLink c={c} date={c.balance.asOf} full/></td><td>{checkSource(c)}</td>
             <td>{c.check.date}</td><td className={c.check.status==='ok'?'fin-ok':'fin-caution'}>{statusName(c)}</td>
             <td>{c.check.lastSuccess??'—'}</td>
           </tr>)}</tbody>
@@ -177,7 +180,7 @@ function CashPanel({c,ttm}:{c:Issuer,ttm:boolean}){
       <div className="fin-filed">{tr('披露日','Disclosed','開示日')} <FilingLink c={c} date={r.end} full/></div>
     </div>
     {c.check.status!=='ok'&&<p className="fin-alert" role="status">{c.check.date} · {statusName(c)} · {tr('保留上期已核实数据','Previous verified data retained','前回の確認済みデータを表示中')}</p>}
-    {r.refs.some(ref=>c.reports[ref].via)&&<p className="fin-alert">{tr('本期含取整到百万美元的备用数据。','This period includes fallback figures rounded to USD millions.','当期には百万米ドル単位に丸めた代替データを含みます。')} {checkSource('mirror')}</p>}
+    {r.refs.some(ref=>c.reports[ref].via)&&<p className="fin-scope">{tr('部分 SEC 报表通过 CompaniesMarketCap.com 的文件副本读取，保留原始披露精度。','Some SEC statements use filing copies from CompaniesMarketCap.com at the original precision.','一部のSEC開示資料はCompaniesMarketCap.comの写しを使用し、元の開示精度を維持しています。')}</p>}
     <div className="fin-kpis">
       {(['ocf','capex','fcf','spend'] as const).map(k=>{
         const delta=prior&&prior[k]!==null&&r[k]!==null?r[k]-prior[k]:null;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { cashScenario, extraInterest, fiscal, quarter, series, verify, yearAgo } from '../ui/financial-model.ts';
+import { cashCSV, cashScenario, extraInterest, fiscal, quarter, series, verify, yearAgo } from '../ui/financial-model.ts';
 import data from '../ui/financials.json' with {type:'json'};
 import worker from '../dist/server/index.js';
 
@@ -56,6 +56,15 @@ for(const corrupt of [
   corrupt(copy.companies[0]);
   assert.throws(()=>verify(copy));
 }
+// Public filing copies must be bound to the same issuer, form and accession.
+const copies=structuredClone(data);
+const digital=copies.companies.find(c=>c.ticker==='DLR');
+const secFile=digital.reports['2026-09-30'];
+secFile.via='https://companiesmarketcap.com/digital-realty/sec-reports-10q/0001104659-26-120710/';
+verify(copies);
+assert(cashCSV([digital]).split('\r\n').some(line=>line.includes('DLR,2026-09-30,Q')&&line.endsWith(secFile.via)));
+secFile.via=secFile.via.replace('120710','120701');
+assert.throws(()=>verify(copies));
 const env={BUCKET:{get:async()=>null,put:async()=>{}}};
 const get=(path,opts)=>worker.fetch(new Request('https://test.invalid'+path,opts),env);
 for(const path of ['/financials/','/financials/index.html','/financials/?company=CRWV']){

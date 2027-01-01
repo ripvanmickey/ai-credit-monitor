@@ -32,12 +32,10 @@ def main():
             sample["reviewed"] = TODAY
             sample["companies"][idx] = rebuilt
             validate(sample)
-            rounded = "via" in rebuilt["reports"][end] or "via" in original["reports"][end]
-            tolerance = .50001 if rounded else .00001
             deltas = {k: round(rebuilt["ytd"][-1][k] - row[k], 3) for k in ("revenue", "ocf", "capex")}
             deltas["cash"] = round(rebuilt["balance"]["cash"] - original["balance"]["cash"], 3)
-            require(max(map(abs, deltas.values())) <= tolerance, f"unexpected difference {deltas}")
-            print(ticker, end, "rounded" if rounded else "exact", deltas, flush=True)
+            require(max(map(abs, deltas.values())) == 0, f"unexpected difference {deltas}")
+            print(ticker, end, "exact", deltas, flush=True)
         except Exception as exc:
             errors.append(ticker)
             print(ticker, "FAIL", (getattr(exc, "stderr", "") or str(exc))[:360], flush=True)

@@ -7,11 +7,12 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
+from reports.archive import filing_index
 from reports.common import TODAY, PendingReport, fiscal, make_balance, month_end, report, safe_url, serial
 from reports.edgar import submissions
 from reports.international import softbank_index, nebius_index
 from reports.refresh import DATA, SOURCES, apply_report, match_universe, refresh, refresh_one
-from reports.releases import parse_html, table_statement
+from reports.releases import parse_html, quarterly_pdfs, spacex, table_statement
 from reports.xbrl import Facts, company_facts, inline, from_issuer_docs
 
 DATASET = json.loads(DATA.read_text())
@@ -208,6 +209,53 @@ class RefreshTest(unittest.TestCase):
         self.assertEqual(f.maturity("IREN", end, 6)["year"], 2027)
         self.assertEqual(f.maturity("IREN", end, 6)["amounts"], [1, 2, 3, 4, 5, 6])
 
+    def test_archive_identity_form_and_precision(self):
+        url = "https://www.sec.gov/Archives/edgar/data/1297996/000110465926120710/dlr-20260930x10q.htm"
+        page = f"""<title>Digital Realty Trust (DLR)</title>
+        <table><tr data-periodic="1"><td>10-Q</td><td>2026-10-30</td>
+        <td>2026-09-30</td><td><a href="{url}">SEC</a></td></tr></table>"""
+        item = filing_index("DLR", page)["2026-09-30"]
+        self.assertEqual(item["accession"], "0001104659-26-120710")
+        with self.assertRaises(ValueError):
+            filing_index("DLR", page.replace("1297996", "1494877"))
+        with self.assertRaises(ValueError):
+            filing_index("MSFT", page)
+        document = """
+          <link rel="canonical" href="https://companiesmarketcap.com/digital-realty/sec-reports-10q/0001104659-26-120710/">
+          <nonnumeric name="dei:EntityCentralIndexKey">0001297996</nonnumeric>
+          <nonnumeric name="dei:DocumentType">10-Q</nonnumeric>
+          <nonnumeric name="dei:DocumentPeriodEndDate">2026-09-30</nonnumeric>
+          <unit id="usd"><measure>iso4217:USD</measure></unit>
+          <context id="c"><identifier>1297996</identifier><instant>2026-09-30</instant></context>
+          <nonfraction contextref="c" unitref="usd" name="us-gaap:Assets" scale="3">56,524,515</nonfraction>
+        """
+        archive = "https://companiesmarketcap.com/digital-realty/sec-reports-10q/0001104659-26-120710/"
+        attrs = (document.encode(), "DLR", "2026-09-30", "10-Q")
+        self.assertEqual(inline(*attrs, archive_url=archive).get("Assets", end="2026-09-30"), 56524.515)
+        with self.assertRaises(ValueError):
+            inline(*attrs, archive_url=archive.replace("120710", "120711"))
+
+    def test_filing_upgrade_and_quarantine(self):
+        formal = copy.deepcopy(COMPANIES["AMZN"])
+        end = formal["balance"]["asOf"]
+        formal["reports"][end]["form"] = "10-K" if fiscal(end, 12) == 4 else "10-Q"
+        provisional = copy.deepcopy(formal)
+        provisional["reports"][end] = {"url": "https://ir.aboutamazon.com/", "form": "IR",
+                                       "filed": formal["reports"][end]["filed"]}
+        for corrupt in ("cash", "assets", "equity"):
+            broken = candidate(formal)
+            broken["balance"][corrupt] += 1
+            result, changed = refresh_one(provisional, None, providers=[("mirror", lambda *_: [broken])])
+            self.assertFalse(changed)
+            self.assertEqual(result["check"]["status"], "review")
+            self.assertEqual(result["reports"], provisional["reports"])
+        result, changed = refresh_one(provisional, None, providers=[
+            ("issuer", lambda *_: [candidate(provisional)]), ("mirror", lambda *_: [candidate(formal)])])
+        self.assertTrue(changed)
+        self.assertEqual(result["reports"], formal["reports"])
+        self.assertEqual(result["ytd"], formal["ytd"])
+        self.assertFalse(apply_report(result, candidate(provisional)))
+
     def test_international_indexes(self):
         soft = '<a href="/media/Project/sbg/sbg/pdf/ir/financials/financial_reports/financial-report_q4fy2025_01_en.pdf">'
         self.assertIn("2026-03-31", softbank_index(soft))
@@ -218,6 +266,28 @@ class RefreshTest(unittest.TestCase):
         link = nebius_index('"__APOLLO_STATE__":' + json.dumps(nb))["2026-09-30"]
         self.assertTrue(link[0].endswith("/Q3%202026.pdf"))
         self.assertEqual(link[1], "2026-11-12")
+
+    def test_spacex_signed_filing_supersedes_existing_bulletin(self):
+        previous = {"ticker": "SPCX", "ytd": [{"end": "2026-09-30"}],
+                    "reports": {"2026-09-30": {"form": "IR"}}}
+        docs = [{"DocumentCategory": "news", "DocumentPath": "https://s21.q4cdn.com/184289198/release.pdf"},
+                {"DocumentCategory": "filing", "DocumentPath": "https://s21.q4cdn.com/184289198/signed.pdf"}]
+        sample = {"ReportTitle": "Third Quarter 2026", "ReportDate": "10/20/2026", "Documents": docs}
+        class Index:
+            def json(self, _):
+                return {"GetFinancialReportListResult": [sample]}
+        with patch("reports.releases.spacex_filing", return_value="signed") as read:
+            client = Index()
+            self.assertEqual(list(quarterly_pdfs(client, previous)), ["signed"])
+            read.assert_called_once_with(client, "2026-09-30", docs[1]["DocumentPath"])
+            previous["reports"]["2026-09-30"]["form"] = "10-Q"
+            self.assertFalse(list(quarterly_pdfs(client, previous)))
+        annual = """FORM 10-K SpaceX in millions December 31, 2025 2024 2023 Revenue 51 24 17 Costs and expenses
+        Net cash provided by operating activities 20 10 5 Purchases of property, plant, and equipment (9) (6) (4)
+        Cash and cash equivalents 7 6 Total current assets 18 12 Total current liabilities 12 10 Total assets 42 32
+        Total liabilities 21 17 Total shareholders’ equity 21 15"""
+        flow = spacex(" ".join(annual.split()), "2026-02-20", docs[1]["DocumentPath"])["flow"]
+        self.assertEqual((flow["revenue"], flow["ocf"], flow["capex"]), (51, 20, 9))
 
     def test_amazon_chooses_ytd_not_trailing(self):
         rows = {"In millions": "", "Three Months Ended September 30, Nine Months Ended September 30,": "",

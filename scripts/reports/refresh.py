@@ -5,15 +5,15 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from .common import CIKS, Client, PendingReport, ReviewRequired, TODAY, fiscal, require, serial
+from .common import CIKS, Client, PendingReport, REGISTRY, ReviewRequired, TODAY, fiscal, require, serial
 from .edgar import INDEX, issuer, sec
 from .international import international
-from .realty import realty
+from .archive import archive
 from .releases import releases
 
 DATA = Path("ui/financials.json")
 SOURCES = {**{t: releases for t in CIKS}, **{t: issuer for t in INDEX},
-           "SFTBY": international, "NBIS": international, "DLR": realty}
+           "SFTBY": international, "NBIS": international, "DLR": archive}
 FORMAL = {"10-Q", "10-K"}
 
 
@@ -40,13 +40,12 @@ def apply_report(company, candidate):
     if diff == 0:
         require(end == old["end"], "period end conflict")
         previous = company["reports"][end]
-        approximate = "via" in previous
-        tolerance = 2 if approximate else 0
-        if any(abs(flow[k] - old[k]) > tolerance for k in ("revenue", "ocf", "capex")):
+        if any(flow[k] != old[k] for k in ("revenue", "ocf", "capex")):
             raise ReviewRequired("revised figures require review")
-        if not ((previous["form"] == "IR" or approximate) and filing["form"] in FORMAL and
-                "via" not in filing):
+        if previous["form"] != "IR" or filing["form"] not in FORMAL:
             return False
+        if any(candidate["balance"][k] != company["balance"][k] for k in ("cash", "assets", "equity")):
+            raise ReviewRequired("formal and preliminary balances disagree")
         company["ytd"][-1] = flow
     else:
         q = fiscal(end, company["yearEnd"])
@@ -72,6 +71,8 @@ def refresh_one(saved, client, today=TODAY, providers=None):
     if providers is None:
         providers = ([("sec", sec)] if ticker in CIKS else []) + [
             ("mirror" if ticker == "DLR" else "issuer", SOURCES[ticker])]
+        if ticker != "DLR" and REGISTRY[ticker].get("archive"):
+            providers.append(("mirror", archive))
     result = copy.deepcopy(saved)
     last = saved.get("check", {}).get("lastSuccess")
     source = None
@@ -79,6 +80,10 @@ def refresh_one(saved, client, today=TODAY, providers=None):
     changed = False
     newest = serial(saved["ytd"][-1]["end"])
     for name, provider in providers:
+        if name == "mirror" and source and newest <= serial(result["ytd"][-1]["end"]):
+            # No third-party fetch if an up-to-date formal report is already available.
+            if result["reports"][result["ytd"][-1]["ref"]]["form"] in FORMAL:
+                break
         try:
             draft = copy.deepcopy(result)
             updated = False

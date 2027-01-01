@@ -24,16 +24,18 @@
 | MSFT、GOOGL、AMZN、META、ORCL、CRWV、NVDA | 公司发布的业绩报表、新闻稿或 PDF |
 | AMD、INTC、EQIX、IREN | 公司投资者关系网站提供的 SEC 文件和内联 XBRL |
 | AVGO、SPCX | Broadcom 通过 PR Newswire 发布的业绩表、SpaceX 投资者关系网站的业绩稿或签署文件 |
-| DLR | [Fundamental Finance](https://fundamentalfinance.com/companies/DLR) 展示的 XBRL 数据。核对 DLR 的 SEC 文件链接和期间。该备用来源按百万美元取整，采用时在页面及 CSV 的 `rounded_source` 标记，已有精确数字不会被取整数据替换 |
+| DLR | 先匹配 SEC 文件索引，再读取完整财报副本中的 XBRL。只接受原始披露精度 |
 | SFTBY | [SoftBank Group 英文 IFRS 报告](https://group.softbank/en/ir/financials/financial_reports)，按日本财年起始年标记 |
 | NBIS | [Nebius 投资者关系网站](https://nebius.com/investor-hub)的季度及全年业绩 PDF，按持续经营口径处理 |
+
+对于清单中设有 `archive` 的 12 家公司，直接来源不可用或只收录了业绩稿时，还可通过 [Fundamental Finance 的申报索引](https://fundamentalfinance.com/companies/DLR) 定位文件，读取 [CompaniesMarketCap.com 保存的完整披露副本](https://companiesmarketcap.com/digital-realty/sec-reports-10q/0001104659-26-120710/)。文件编号、CIK、表格类型、期间和币种均须匹配。只读取报表内联 XBRL 原数。页面同时链接 SEC 原件和所用副本，CSV 在 `filing_copies` 列保留副本链接。已有正式报表不会被业绩稿覆盖。业绩稿升级为正式报表时，累计收入、经营现金流、资本开支以及期末现金、总资产、权益须一致。
 
 ## 口径和校验
 
 - 页面按十亿列示，CSV 按百万列示。软银集团使用日元，其余公司使用美元。金额按币种分组排序。集团合并数据包括非 AI 业务。
 - 财年首季使用累计值，其后按相邻累计值相减，第四季用全年减前三季度累计。52 或 53 周财年保留实际期末日。近四季只合计连续四季，年末须与全年披露相符。金额同比为差额，占比同比为百分点。采用后续报告中的比较列时标明原文件，不能据此推断历史时点已经获得这些数据。
 - 经营现金流保留正负号。现金资本开支按购建资产的现金流出绝对额列示，具体取项见各公司面板。自由现金流为经营现金流减现金资本开支。经营现金流不为正时省略资本开支占比。压力情景固定资本开支，按经营现金流绝对值的指定比例降低经营现金流。
-- 资产与负债、权益合计须相符，单列可赎回权益时一并核对。有可核实的现金流量表期末余额和受限现金明细时进行现金勾稽。缺失项不填零。Oracle 的约数按披露精度允许最多 5000 万美元差额，DLR 备用来源的资产负债表合计允许 200 万美元取整差额。
+- 资产与负债、权益合计须相符，单列可赎回权益时一并核对。有可核实的现金流量表期末余额和受限现金明细时进行现金勾稽。缺失项不填零。Oracle 的约数按披露精度允许最多 5000 万美元差额。
 - 债务到期表单独标注范围和报告日。仅在识别出完整分档、尾期和独立合计且校验通过时自动更新，否则保留上次核实的表和日期。首期可能仅含财年剩余时间。亚马逊本息合计不做本金再融资模拟。没有完整表时省略试算。新融资、偿还和汇率变动不会回填到旧表。模拟值不参与风险评分。
 - 自动采集只更新通过检查的公司。出现异常时可查 Actions 日志和原文件，重点核对币种、累计期间、重述及表格结构。更正解析规则后先运行离线测试和联网回放。
 
@@ -53,6 +55,6 @@ node scripts/build-pages.mjs
 node scripts/test-financials.mjs
 ```
 
-### 分析方法
+## 分析方法
 
 采用 Anthropic Financial Services 的 [earnings-analysis](https://github.com/anthropics/financial-services/blob/18162e3e891fc005e5e44523e392e73a1a202da8/plugins/vertical-plugins/equity-research/skills/earnings-analysis/SKILL.md)、[model-update](https://github.com/anthropics/financial-services/blob/18162e3e891fc005e5e44523e392e73a1a202da8/plugins/vertical-plugins/equity-research/skills/model-update/SKILL.md) 和 [3-statement-model](https://github.com/anthropics/financial-services/blob/18162e3e891fc005e5e44523e392e73a1a202da8/plugins/vertical-plugins/financial-analysis/skills/3-statement-model/SKILL.md) 中适用于网站的逐项引用、变化拆解、报表勾稽和情景敏感性方法。所有数字由披露文件及可复算的公式产生。页面不连接模型服务，不生成一致预期、评级或违约概率。

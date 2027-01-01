@@ -25,7 +25,7 @@ ALLOWED = {
     "aka.ms", "www.microsoft.com", "nvidianews.nvidia.com",
     "investor.atmeta.com", "ir.aboutamazon.com", "investor.oracle.com",
     "investors.coreweave.com", "investor.nvidia.com", "ir.spacex.com",
-    "fundamentalfinance.com", "www.prnewswire.com", "abc.xyz", "s205.q4cdn.com", "d18rn0p25nwr6d.cloudfront.net",
+    "fundamentalfinance.com", "companiesmarketcap.com", "www.prnewswire.com", "abc.xyz", "s205.q4cdn.com", "d18rn0p25nwr6d.cloudfront.net",
     "s206.q4cdn.com", "s21.q4cdn.com", "s2.q4cdn.com",
 }
 
@@ -150,9 +150,9 @@ def pdf_text(raw):
 
 
 def make_balance(end, cash, current_assets, current_liabilities, assets,
-                 liabilities, equity, ending=None, restricted=None, rounding=0, sheet_rounding=0):
+                 liabilities, equity, ending=None, restricted=None, rounding=0):
     require(assets > 0 and 0 <= cash <= assets and liabilities and
-            abs(sum(liabilities) + equity - assets) <= sheet_rounding + .0001, "balance sheet mismatch")
+            abs(sum(liabilities) + equity - assets) <= .0001, "balance sheet mismatch")
     if current_assets is not None or current_liabilities is not None:
         require(cash <= current_assets <= assets and current_liabilities > 0, "current assets/liabilities")
     if ending is not None:
@@ -160,8 +160,7 @@ def make_balance(end, cash, current_assets, current_liabilities, assets,
     return dict(asOf=end, cash=cash, currentAssets=current_assets,
                 currentLiabilities=current_liabilities, assets=assets,
                 liabilities=liabilities, equity=equity, endingCash=ending,
-                restricted=restricted or [], rounding=rounding,
-                **({"sheetRounding": sheet_rounding} if sheet_rounding else {}))
+                restricted=restricted or [], rounding=rounding)
 
 
 def report(end, filed, url, form, revenue, ocf, capex, balance, **extra):
