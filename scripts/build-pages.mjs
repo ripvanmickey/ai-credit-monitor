@@ -3,7 +3,8 @@ import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { cashCSV, verify } from '../ui/financial-model.ts';
 const financials = JSON.parse(await readFile('ui/financials.json', 'utf8'));
-verify(financials);
+const universe = JSON.parse(await readFile('seed.json', 'utf8')).entities.map(entity => entity.id);
+verify(financials, universe);
 process.env.RESEARCH_STATIC_EXPORT = '1';
 await import('./build.mjs');
 const { default: worker } = await import('../dist/server/index.js');
@@ -96,5 +97,8 @@ await Promise.all(routes.map(async route => {
   await save(route.slice(1) + '.json', JSON.stringify(data));
 }));
 await save('financials/cash-flows.csv', cashCSV(financials.companies));
+await save('financials/checks.json', JSON.stringify(financials.companies.map(c=>({
+  ticker:c.ticker, currency:c.currency, periodEnd:c.balance.asOf, report:c.reports[c.balance.asOf], ...c.check,
+})), null, 2)+'\n');
 await save('.nojekyll', '');
 console.log('GitHub Pages snapshot built at ' + out + ' for ' + base + '/');

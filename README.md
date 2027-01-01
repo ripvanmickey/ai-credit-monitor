@@ -34,7 +34,7 @@ Track GPU rental rates, cloud-provider credit, contract backlog, and chipmakersâ
 
 ### [Cash Flow & Debt](https://ripvanmickey.github.io/ai-credit-monitor/financials/)
 
-Compare six issuersâ€™ consolidated operating cash flow and cash capital spending by quarter or trailing four quarters. Review filing dates, debt schedules and scenario sensitivities. This is a reviewed filing snapshot, updated separately from market prices.
+The daily job checks all 16 issuers for new quarterly and annual disclosures. Compare consolidated operating cash flow, cash CapEx and free cash flow by quarter or trailing four quarters. Review the latest filing, the [collection status](https://ripvanmickey.github.io/ai-credit-monitor/financials/checks.json) and separately dated debt schedules. [Sources, validation and local replay](docs/financials.md).
 
 ## Semiconductor and Quantitative Backtests
 

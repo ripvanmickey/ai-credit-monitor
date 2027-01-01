@@ -1,28 +1,56 @@
 # 财报与融资
 
-[线上面板](https://ripvanmickey.github.io/ai-credit-monitor/financials/)和[现金流 CSV](https://ripvanmickey.github.io/ai-credit-monitor/financials/cash-flows.csv)由同一个版本的 [财报快照](../ui/financials.json) 生成。可在面板地址后加 `?company=CRWV` 指定公司。
+[线上面板](https://ripvanmickey.github.io/ai-credit-monitor/financials/)、[检查记录 JSON](https://ripvanmickey.github.io/ai-credit-monitor/financials/checks.json) 和[全部现金流 CSV](https://ripvanmickey.github.io/ai-credit-monitor/financials/cash-flows.csv) 使用同一份[财报快照](../ui/financials.json)。例如，可用 [?company=SFTBY](https://ripvanmickey.github.io/ai-credit-monitor/financials/?company=SFTBY) 直接查看软银集团。
 
-### 数据口径
+## 自动更新
 
-所有原始金额统一用百万美元。现金资本开支记录购建物业及设备、固定资产新增或现金流量表资本开支行的流出绝对额。经营现金流保留原符号。亚马逊采用购置总额，Meta 不追加扣除融资租赁本金，CoreWeave 包含资本化自用软件。Alphabet、Microsoft、Amazon 为集团口径，不能将这些金额全部归因于 AI 或云业务。
+[网站现有的发布任务](../.github/workflows/pages.yml)每天 11:15 UTC（北京时间 19:15）检查一次，另随纽约时间周一至周五 17:37、20:37、23:37 的收盘任务再查。GitHub 排队可能导致延迟。需要提前检查时，可在 [Actions](https://github.com/ripvanmickey/ai-credit-monitor/actions/workflows/pages.yml) 的 Run workflow 中勾选 `refresh_financials`。
 
-按公司的财政年度计算单季值。首季使用累计值，第二、三季使用累计差值，第四季使用全年减前三季度累计数。不同文件可能采用不同显示精度，CoreWeave 的部分早期 10-Q 以千美元披露。近四季滚动合计只覆盖连续四个季度。金额同比用本期减上年同期，占比同比使用百分点。负数或零经营现金流不计算资本开支占比。现金流情景维持资本开支不变，经营现金流按其绝对值的指定比例减少。
+展开“财报检查”，可区分本次访问的渠道和当前数字的原始文件。检查日期采用 UTC。发现新季度或以正式文件替代业绩稿时，程序校验后保存快照、重算单季和近四季指标、生成 CSV 并发布网站。未发现新文件时只更新检查记录，同一天重复执行不会增加重复季度。
 
-债务表单独记录文件日期和范围。前五档按该公司财年列示，期中报告第一档为该财年剩余部分。最后一档包含其后全部年度。亚马逊的本息合计不参与本金再融资模拟。报表日之后的偿还、融资、赎回及汇率变化不回填到旧表。未把模拟值加入周期评分或交易策略。
+| 状态 | 含义 |
+| --- | --- |
+| 已检查 | 有效来源已检查，已收录的报告没有变化 |
+| 已更新 | 该公司当天已有报告通过校验并更新 |
+| 需复核 | 发现修订、缺季、口径冲突或无法验证的数据，保留原值 |
+| 来源不可用 | 本次无法访问有效来源，保留上次成功日期和原值 |
 
-### 新财报核验流程
+## 覆盖与来源
 
-1. 在 [SEC EDGAR](https://www.sec.gov/edgar/search/) 检查最新 10-Q、10-K 和修订文件。为发行人登记报告期末、表格类型、提交日期与 SEC 原文链接。原始文件列在 `reports`，以期末日为键。
-2. 从合并损益表及现金流量表提取本财年累计收入、经营现金流和现金资本开支，追加到 `ytd`。记录 `end` 与来源文件期末 `ref`。用后来文件的比较列补历史时保留真实来源，禁止把补录日期当作当时已知信息。重新核对同比基期、上期累计和重述差异。
-3. 更新 `balance`。核对资产合计与负债加权益、现金流量表期末余额与资产负债表的现金及等价物加受限现金。仅在现金流量表包含受限现金时填入对应调节项。Oracle 在截至 2026-11-30 的附注中仅披露约 26 亿美元，容差为半个披露单位即 5000 万美元。其他精确披露的容差为零。
-4. 逐项检查债务附注的本金或本息范围。核对分档合计，切勿把采购承诺或租赁义务当作借款。缺少新表时保留原表和原日期。完成全体核验后才更新 `reviewed`，行情刷新不会改变财报核验日期。
-5. 按仓库 README 解压和安装后，使用 Node 24 运行下列检查。若校验未通过，保留上份已验证快照，核对单位、财年和口径。新增公司时同步更新 CDS 详情中的公司代码和图标。
+[来源清单](../ui/financial-sources.json)和首页公司名单逐项匹配。采集和构建都校验范围。14 家适用 10-Q、10-K 的公司先查 [SEC EDGAR](https://www.sec.gov/edgar/search/)，按发行人、报告期、文件编号和合并口径读取内联 XBRL 或 Company Facts。可在仓库变量 `SEC_USER_AGENT` 指定维护人联系信息。遇到 SEC 拒绝访问或限流会停止请求相应主机，改查其他已登记的公开渠道。
+
+| 公司 | 其他采集渠道 |
+| --- | --- |
+| MSFT、GOOGL、AMZN、META、ORCL、CRWV、NVDA | 公司发布的业绩报表、新闻稿或 PDF |
+| AMD、INTC、EQIX、IREN | 公司投资者关系网站提供的 SEC 文件和内联 XBRL |
+| AVGO、SPCX | Broadcom 通过 PR Newswire 发布的业绩表、SpaceX 投资者关系网站的业绩稿或签署文件 |
+| DLR | [Fundamental Finance](https://fundamentalfinance.com/companies/DLR) 展示的 XBRL 数据。核对 DLR 的 SEC 文件链接和期间。该备用来源按百万美元取整，采用时在页面及 CSV 的 `rounded_source` 标记，已有精确数字不会被取整数据替换 |
+| SFTBY | [SoftBank Group 英文 IFRS 报告](https://group.softbank/en/ir/financials/financial_reports)，按日本财年起始年标记 |
+| NBIS | [Nebius 投资者关系网站](https://nebius.com/investor-hub)的季度及全年业绩 PDF，按持续经营口径处理 |
+
+## 口径和校验
+
+- 页面按十亿列示，CSV 按百万列示。软银集团使用日元，其余公司使用美元。金额按币种分组排序。集团合并数据包括非 AI 业务。
+- 财年首季使用累计值，其后按相邻累计值相减，第四季用全年减前三季度累计。52 或 53 周财年保留实际期末日。近四季只合计连续四季，年末须与全年披露相符。金额同比为差额，占比同比为百分点。采用后续报告中的比较列时标明原文件，不能据此推断历史时点已经获得这些数据。
+- 经营现金流保留正负号。现金资本开支按购建资产的现金流出绝对额列示，具体取项见各公司面板。自由现金流为经营现金流减现金资本开支。经营现金流不为正时省略资本开支占比。压力情景固定资本开支，按经营现金流绝对值的指定比例降低经营现金流。
+- 资产与负债、权益合计须相符，单列可赎回权益时一并核对。有可核实的现金流量表期末余额和受限现金明细时进行现金勾稽。缺失项不填零。Oracle 的约数按披露精度允许最多 5000 万美元差额，DLR 备用来源的资产负债表合计允许 200 万美元取整差额。
+- 债务到期表单独标注范围和报告日。仅在识别出完整分档、尾期和独立合计且校验通过时自动更新，否则保留上次核实的表和日期。首期可能仅含财年剩余时间。亚马逊本息合计不做本金再融资模拟。没有完整表时省略试算。新融资、偿还和汇率变动不会回填到旧表。模拟值不参与风险评分。
+- 自动采集只更新通过检查的公司。出现异常时可查 Actions 日志和原文件，重点核对币种、累计期间、重述及表格结构。更正解析规则后先运行离线测试和联网回放。
+
+## 本地验证
+
+按仓库 README 准备源码和依赖，使用 Node 24、Python 3.12。在仓库根目录执行。回放只在内存中撤掉每家公司最后一期，重新联网采集，并对照收入、经营现金流、资本开支和期末现金。若源站已发布更新的季度，应先运行刷新再回放。
 
 ```sh
+python3 -m venv /tmp/credit-reports
+. /tmp/credit-reports/bin/activate
+python -m pip install -r scripts/requirements-financials.txt
+python scripts/test-report-refresh.py
+python scripts/refresh-financials.py
+python scripts/replay-financials.py
 node scripts/close-snapshot.mjs apply
 node scripts/build-pages.mjs
 node scripts/test-financials.mjs
-python3 scripts/test-dtcc-archive.py
 ```
 
 ### 分析方法

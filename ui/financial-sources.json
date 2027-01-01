@@ -1,0 +1,18 @@
+{
+  "MSFT": {"cik": 789019, "yearEnd": 6, "currency": "USD", "sources": ["www.microsoft.com"]},
+  "GOOGL": {"cik": 1652044, "yearEnd": 12, "currency": "USD", "sources": ["s206.q4cdn.com/479360582"]},
+  "AMZN": {"cik": 1018724, "yearEnd": 12, "currency": "USD", "sources": ["ir.aboutamazon.com"]},
+  "META": {"cik": 1326801, "yearEnd": 12, "currency": "USD", "sources": ["investor.atmeta.com"]},
+  "ORCL": {"cik": 1341439, "yearEnd": 5, "currency": "USD", "sources": ["investor.oracle.com"]},
+  "CRWV": {"cik": 1769628, "yearEnd": 12, "currency": "USD", "sources": ["investors.coreweave.com"]},
+  "AMD": {"cik": 2488, "yearEnd": 12, "currency": "USD", "sources": ["ir.amd.com"]},
+  "INTC": {"cik": 50863, "yearEnd": 12, "currency": "USD", "sources": ["www.intc.com"]},
+  "EQIX": {"cik": 1101239, "yearEnd": 12, "currency": "USD", "sources": ["investor.equinix.com"]},
+  "NVDA": {"cik": 1045810, "yearEnd": 1, "currency": "USD", "sources": ["nvidianews.nvidia.com", "investor.nvidia.com"]},
+  "AVGO": {"cik": 1730168, "yearEnd": 10, "currency": "USD", "sources": ["www.prnewswire.com/news-releases"]},
+  "DLR": {"cik": 1297996, "yearEnd": 12, "currency": "USD", "sources": []},
+  "SPCX": {"cik": 1181412, "yearEnd": 12, "currency": "USD", "sources": ["s21.q4cdn.com/184289198", "d18rn0p25nwr6d.cloudfront.net/CIK-0001181412"]},
+  "IREN": {"cik": 1878848, "yearEnd": 6, "currency": "USD", "sources": []},
+  "SFTBY": {"cik": null, "yearEnd": 3, "currency": "JPY", "sources": ["group.softbank/media/Project/sbg"]},
+  "NBIS": {"cik": null, "yearEnd": 12, "currency": "USD", "sources": ["assets.nebius.com/assets"]}
+}

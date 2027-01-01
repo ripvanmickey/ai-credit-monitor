@@ -100,3 +100,33 @@ body[data-panel=financials]{margin:0}
 
 #financials-root .fin-tools a{color:inherit;gap:7px;text-decoration:none;padding:6px 12px;border:1px solid var(--line2);border-radius:8px}
 #financials-root .fin-tools a:hover{background:#f4f7fa}
+
+/* Keep the full issuer universe visible at once, including on touch screens. */
+#financials-root .fin-log{margin:18px 0 0;background:#f7f9fb;border:1px solid var(--line2);border-radius:10px}
+#financials-root .fin-log summary{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;line-height:1.5;padding:10px 0;color:#525f70}
+#financials-root .fin-log summary span:first-child{font-weight:600}
+#financials-root .fin-log summary span:last-child{margin-left:auto;color:var(--blue)}
+#financials-root .fin-log .fin-scroll{border-radius:7px;background:#fff}
+#financials-root .fin-ok{color:#16634e}
+#financials-root .fin-caution{color:#925007}
+.fin-log .fin-ok::before,.fin-log .fin-caution::before,#financials-root .fin-issuers [data-status]:not([data-status=ok])::after{content:"";display:inline-block;vertical-align:middle;width:6px;height:6px;border-radius:50%;background:currentColor;margin:0 6px 2px 0}
+#financials-root .fin-issuers [data-status]:not([data-status=ok])::after{color:#b86811;margin:0}
+.fin-filters{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:16px;align-items:start;margin:16px 0}
+.fin-issuers{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+#financials-root .fin-issuers button{justify-content:center;min-width:0;padding:6px 2px}
+#financials-root .fin-scope,#financials-root .fin-missing{font-size:12px}
+@media(max-width:1100px){
+  .fin-filters{grid-template-columns:1fr;gap:10px}
+  .fin-period{justify-self:end}
+}
+@media(max-width:810px){
+  .fin-issuers{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #financials-root .fin-log summary{font-size:12px!important;gap:5px 10px}
+}
+@media(max-width:410px){
+  #financials-root .fin-issuers button{gap:3px;font-size:11px}
+  .fin-issuers{gap:4px}
+  .fin-issuers .fin-company img{width:15px;height:15px}
+  .fin-kpis strong{font-size:clamp(19px,5.9vw,23px)}
+  #financials-root .fin-log summary span:last-child{margin-left:0}
+}

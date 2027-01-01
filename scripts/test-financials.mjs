@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { cashScenario, extraInterest, fiscal, series, verify, yearAgo } from '../ui/financial-model.ts';
+import { cashScenario, extraInterest, fiscal, quarter, series, verify, yearAgo } from '../ui/financial-model.ts';
 import data from '../ui/financials.json' with {type:'json'};
 import worker from '../dist/server/index.js';
 
@@ -26,10 +26,11 @@ assert.equal(point('CRWV','2025-06-30').spend,null);
 assert.equal(cashScenario(ms,0),59957);
 assert.equal(cashScenario(ms,20),20781.4);
 assert.throws(()=>cashScenario(ms,101));
-assert.equal(extraInterest(find('AMZN'),1,100),null);
-assert.equal(extraInterest(find('CRWV'),1,100),109.74);
+assert.equal(extraInterest({...find('AMZN'),maturity:{scope:'withInterest'}},1,100),null);
+assert.equal(extraInterest({...find('MSFT'),maturity:undefined},1,100),null);
+assert.equal(extraInterest({...find('CRWV'),maturity:{amounts:[2433,10974]}},1,100),109.74);
 assert.equal(extraInterest(find('CRWV'),5,100),null);
-assert.equal(extraInterest(find('MSFT'),1,500),0);
+assert.equal(extraInterest({...find('MSFT'),maturity:{amounts:[4400,0]}},1,500),0);
 assert.throws(()=>extraInterest(find('META'),1,-1));
 for(const company of data.companies){
   const quarters=series(company);
@@ -40,11 +41,13 @@ for(const company of data.companies){
     assert(Math.abs(r.fcf-r.ocf+r.capex)<.0001);
     assert(cashScenario(r,25)<=cashScenario(r,0));
     const prior=yearAgo(quarters,r);
-    if(prior)assert.equal(prior.end.slice(5,7),r.end.slice(5,7));
+    if(prior)assert.equal(quarter(prior.end,company.yearEnd),quarter(r.end,company.yearEnd));
   }
 }
 for(const corrupt of [
-  c=>c.balance.cash++,c=>c.balance.equity++,c=>c.maturity.total++,
+  c=>c.balance.cash=-1,c=>c.balance.equity++,c=>c.maturity.total++,
+  c=>c.currency='JPY',c=>c.ticker='FAKE',c=>c.check.status='wrong',
+  c=>c.reports[c.ytd.at(-1).ref].url='https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm',
   c=>c.ytd.splice(2,1),c=>c.ytd[3].capex=-1,c=>c.ytd[3].ocf=null,
   c=>c.reports[c.ytd.at(-1).ref].url='https://example.com/fake',
   c=>c.reports[c.ytd.at(-1).ref].filed='2099-01-01'
@@ -91,4 +94,38 @@ assert.equal(records.length,data.companies.reduce((n,c)=>n+series(c).length+seri
 assert(records.every(line=>line.split(',').length===header.split(',').length&&!/undefined|NaN|Infinity/.test(line)));
 assert(records.some(r=>r.startsWith('AMZN,2026-09-30,TTM,797455,168300,215192,-46892,')));
 assert(records.some(r=>r.startsWith('CRWV,2025-06-30,Q,')&&r.split(',')[7]===''));
-console.log('PASS: CSV has '+records.length+' data lines with per-period SEC source references.');
+assert.equal(find('SFTBY').currency,'JPY');
+assert.equal(fiscal('2026-09-30',3,'SFTBY'),'FY2026 Q2');
+assert.equal(fiscal('2026-11-01',10),'FY2026 Q4');
+assert.equal(fiscal('2027-01-02',12),'FY2026 Q4');
+assert.equal(point('SFTBY','2026-09-30').ocf,-87438);
+assert.equal(point('SFTBY','2026-09-30').capex,908940);
+assert.equal(point('NBIS','2026-09-30').ocf,-273);
+assert.equal(point('NBIS','2026-09-30').capex,7300.4);
+assert.equal(point('IREN','2026-09-30').capex,4824);
+assert.equal(point('SPCX','2026-09-30',true).ocf,6785-4120+13097);
+assert.equal(point('DLR','2026-09-30').ocf,382.259);
+assert.equal(point('INTC','2026-09-26').ocf,5082);
+assert.equal(point('AMD','2026-09-26').ocf,1202);
+assert.equal(point('EQIX','2026-09-30').capex,1568);
+assert.equal(point('AVGO','2026-11-01').capex,945);
+assert.equal(point('NVDA','2026-10-25').revenue,115844);
+assert.equal(find('DLR').balance.currentLiabilities,null);
+assert.throws(()=>verify({...data,companies:data.companies.slice(1)}));
+assert.throws(()=>verify(data,seed.entities.map(e=>e.id==='AMZN'?'FAKE':e.id)));
+const universe=seed.entities.map(e=>e.id).sort();
+assert.equal(universe.length,16);
+assert.deepEqual(data.companies.map(c=>c.ticker).sort(),universe);
+assert.deepEqual([...new Set(records.map(r=>r.split(',')[0]))].sort(),universe);
+assert(records.every(r=>r.split(',')[13]===(r.startsWith('SFTBY,')?'JPY':'USD')));
+const log=JSON.parse(await readFile('dist/pages/financials/checks.json','utf8'));
+assert.deepEqual(log.map(c=>c.ticker).sort(),universe);
+for(const c of data.companies){
+  const status=log.find(entry=>entry.ticker===c.ticker);
+  assert.equal(status.periodEnd,c.ytd.at(-1).end);
+  assert.equal(status.report.url,c.reports[status.periodEnd].url);
+  assert.equal(series(c,true).at(-1).end,status.periodEnd);
+  assert((await readFile('dist/pages/cycle/logo-'+c.logo+'.png')).length>100);
+}
+assert((await readFile('dist/pages/panel.html','utf8')).includes('/financials/?company='));
+console.log('PASS: '+universe.length+' issuers, checks, links, logos, currencies and '+records.length+' CSV lines.');

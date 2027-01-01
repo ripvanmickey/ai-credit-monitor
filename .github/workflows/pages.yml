@@ -9,6 +9,10 @@ on:
         description: Refresh the closing market snapshot before publishing
         type: boolean
         default: false
+      refresh_financials:
+        description: Check new quarterly and annual financials for all 16 issuers
+        type: boolean
+        default: false
       refresh_memory_data:
         description: Check the public memory spot board before publishing
         type: boolean
@@ -39,7 +43,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          persist-credentials: ${{ github.event_name == 'schedule' || inputs.refresh_market_data || inputs.refresh_memory_data || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[refresh-market]') || contains(github.event.head_commit.message, '[refresh-financials]'))) }}
+          persist-credentials: ${{ github.event_name == 'schedule' || inputs.refresh_market_data || inputs.refresh_memory_data || inputs.refresh_financials || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[refresh-market]') || contains(github.event.head_commit.message, '[refresh-financials]'))) }}
       - name: Prepare source
         id: source
         run: |
@@ -49,6 +53,33 @@ jobs:
           fi
           if [ -f package.json ]; then
             echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: pnpm/action-setup@v4
+        if: steps.source.outputs.ready == 'true'
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        if: steps.source.outputs.ready == 'true'
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Check financial disclosures for all 16 issuers
+        id: financials
+        if: steps.source.outputs.ready == 'true' && (github.event_name == 'schedule' || inputs.refresh_financials || inputs.refresh_market_data || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[refresh-financials]') || contains(github.event.head_commit.message, '[refresh-market]'))))
+        timeout-minutes: 12
+        env:
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/filings"
+          py="$RUNNER_TEMP/filings/bin/python"
+          "$py" -m pip install --disable-pip-version-check --only-binary=:all: --no-deps -r scripts/requirements-financials.txt
+          "$py" scripts/test-report-refresh.py
+          "$py" scripts/refresh-financials.py
+          if ! git diff --quiet -- ui/financials.json; then
+            git add ui/financials.json
+            git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Update monitored financial statements and disclosure checks"
+            git push origin HEAD:main
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
           fi
       - name: Record public memory quotes
         id: memory
@@ -66,20 +97,12 @@ jobs:
         if: steps.source.outputs.ready == 'true'
         env:
           MEMORY_SCHEDULE: ${{ github.event.schedule == '15 11 * * *' }}
+          FINANCIALS_CHANGED: ${{ steps.financials.outputs.changed }}
           MEMORY_CHANGED: ${{ steps.memory.outputs.changed }}
         run: |
-          if [ "$MEMORY_SCHEDULE" != 'true' ] || [ "$MEMORY_CHANGED" = 'true' ]; then
+          if [ "$MEMORY_SCHEDULE" != 'true' ] || [ "$MEMORY_CHANGED" = 'true' ] || [ "$FINANCIALS_CHANGED" = 'true' ]; then
             echo 'ready=true' >> "$GITHUB_OUTPUT"
           fi
-      - uses: pnpm/action-setup@v4
-        if: steps.publish.outputs.ready == 'true'
-        with:
-          version: 10
-      - uses: actions/setup-node@v4
-        if: steps.publish.outputs.ready == 'true'
-        with:
-          node-version: 24
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
         if: steps.publish.outputs.ready == 'true'
       - name: Refresh closing data
@@ -138,6 +161,9 @@ jobs:
         if: steps.publish.outputs.ready == 'true'
         env:
           PAGES_BASE_PATH: /${{ github.event.repository.name }}
+      - name: Verify financial research and all company links
+        if: steps.publish.outputs.ready == 'true'
+        run: node scripts/test-financials.mjs
       - name: Verify order monitoring integration
         if: steps.publish.outputs.ready == 'true'
         run: node scripts/test-orders.mjs

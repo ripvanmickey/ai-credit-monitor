@@ -34,7 +34,7 @@
 
 ### [财报与融资](https://ripvanmickey.github.io/ai-credit-monitor/financials/)
 
-按单季或近四季比较六家公司的经营现金流、现金资本开支和自由现金流。可查阅 SEC 原始披露、债务到期分布，并调整现金流与融资成本假设。财报快照单独核验，更新频率与市场行情不同。
+每天自动检查全部 16 家公司的季报和年报。可按单季或近四季比较经营现金流、现金资本开支和自由现金流，并查阅原始文件、[逐家检查结果](https://ripvanmickey.github.io/ai-credit-monitor/financials/checks.json)与单独标注日期的债务到期表。详见[数据来源、校验和回放方法](docs/financials.md)。
 
 ## 半导体与量化回测
 

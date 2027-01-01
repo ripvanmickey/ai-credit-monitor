@@ -34,7 +34,7 @@ GPUレンタル料金、クラウド事業者の信用リスク、受注残高�
 
 ### [決算・財務](https://ripvanmickey.github.io/ai-credit-monitor/financials/)
 
-6社の連結営業CFと現金設備投資を四半期または直近4四半期で比較します。SEC開示資料、債務の返済予定、営業CFと金利の感応度を確認できます。決算データは市場価格とは別に検証・更新します。
+全16社の四半期・通期決算を毎日自動で確認します。四半期または直近4四半期の連結営業CF、現金設備投資、フリーCFを比較できます。開示資料、[各社の確認結果](https://ripvanmickey.github.io/ai-credit-monitor/financials/checks.json)、基準日を明記した債務返済予定を掲載しています。[データ取得・検証方法](docs/financials.md)もご覧ください。
 
 ## 半導体指数と定量戦略のバックテスト
 
