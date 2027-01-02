@@ -18,6 +18,7 @@ CONTACT = os.environ.get("SEC_USER_AGENT") or (
 )
 REGISTRY = json.loads((Path(__file__).resolve().parents[2] / "ui/financial-sources.json").read_text())
 CIKS = {key: entry["cik"] for key, entry in REGISTRY.items() if entry["cik"]}
+INDEX_HOSTS = {"stocks-agent.dataknobs.com", "fundamentalfinance.com"}
 ALLOWED = {
     "www.sec.gov", "data.sec.gov", "www.intc.com", "ir.amd.com", "investor.marvell.com",
     "investor.equinix.com", "iren.com", "clientapi.gcs-web.com",
@@ -25,7 +26,7 @@ ALLOWED = {
     "aka.ms", "www.microsoft.com", "nvidianews.nvidia.com",
     "investor.atmeta.com", "ir.aboutamazon.com", "investor.oracle.com",
     "investors.coreweave.com", "investor.nvidia.com", "ir.spacex.com",
-    "fundamentalfinance.com", "companiesmarketcap.com", "www.prnewswire.com", "abc.xyz", "s205.q4cdn.com", "d18rn0p25nwr6d.cloudfront.net",
+    *INDEX_HOSTS, "companiesmarketcap.com", "www.prnewswire.com", "abc.xyz", "s205.q4cdn.com", "d18rn0p25nwr6d.cloudfront.net",
     "s206.q4cdn.com", "s21.q4cdn.com", "s2.q4cdn.com",
 }
 
@@ -73,7 +74,7 @@ class Client:
             self.last = time.monotonic()
             try:
                 req = urllib.request.Request(url, headers={"User-Agent": CONTACT, "Accept": "*/*"})
-                with self.opener.open(req, timeout=20) as response:
+                with self.opener.open(req, timeout=6 if host in INDEX_HOSTS else 20) as response:
                     limit = 48 * 1024 * 1024
                     raw = response.read(limit + 1)
                     require(0 < len(raw) <= limit, "empty or oversized response")
@@ -85,6 +86,8 @@ class Client:
                     raise
             except (urllib.error.URLError, TimeoutError):
                 if attempt:
+                    if host in INDEX_HOSTS:
+                        self.denied.add(host)
                     raise
             time.sleep(1)
 

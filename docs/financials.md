@@ -28,7 +28,7 @@
 | SFTBY | [SoftBank Group 英文 IFRS 报告](https://group.softbank/en/ir/financials/financial_reports)，按日本财年起始年标记 |
 | NBIS | [Nebius 投资者关系网站](https://nebius.com/investor-hub)的季度及全年业绩 PDF，按持续经营口径处理 |
 
-对于清单中设有 `archive` 的 12 家公司，直接来源不可用或只收录了业绩稿时，还可通过 [Fundamental Finance 的申报索引](https://fundamentalfinance.com/companies/DLR) 定位文件，读取 [CompaniesMarketCap.com 保存的完整披露副本](https://companiesmarketcap.com/digital-realty/sec-reports-10q/0001104659-26-120710/)。文件编号、CIK、表格类型、期间和币种均须匹配。只读取报表内联 XBRL 原数。页面同时链接 SEC 原件和所用副本，CSV 在 `filing_copies` 列保留副本链接。已有正式报表不会被业绩稿覆盖。业绩稿升级为正式报表时，累计收入、经营现金流、资本开支以及期末现金、总资产、权益须一致。
+对于清单中设有 `archive` 的 12 家公司，直接来源不可用或只收录了业绩稿时，还可通过 [DataKnobs 的申报索引](https://stocks-agent.dataknobs.com/sec-filings/DLR) 定位文件。索引不可用、格式不匹配或落后时，另查 [Fundamental Finance](https://fundamentalfinance.com/companies/DLR)。索引仅用于定位申报文件，金额读取自 [CompaniesMarketCap.com 保存的完整披露副本](https://companiesmarketcap.com/digital-realty/sec-reports-10q/0001104659-26-120710/)。文件编号、CIK、表格类型、期间和币种均须匹配。只读取报表内联 XBRL 原数。页面同时链接 SEC 原件和所用副本，CSV 在 `filing_copies` 列保留副本链接。已有正式报表不会被业绩稿覆盖。业绩稿升级为正式报表时，累计收入、经营现金流、资本开支以及期末现金、总资产、权益须一致。
 
 ## 口径和校验
 

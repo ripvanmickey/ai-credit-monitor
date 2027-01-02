@@ -5,10 +5,10 @@ import io
 import json
 from pathlib import Path
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from reports.archive import filing_index
-from reports.common import TODAY, PendingReport, fiscal, make_balance, month_end, report, safe_url, serial
+from reports.archive import filing_index, public_index
+from reports.common import Client, TODAY, PendingReport, fiscal, make_balance, month_end, report, safe_url, serial
 from reports.edgar import submissions
 from reports.international import softbank_index, nebius_index
 from reports.receivables import receivable_row, check_filings
@@ -244,7 +244,6 @@ class RefreshTest(unittest.TestCase):
         idx = {current: dict(form="10-Q", filed="2026-11-04", url="https://ir.amd.com/q3.htm")}
         with patch("reports.receivables.issuer_index", return_value=idx), \
              patch("reports.receivables.inline", return_value=tags):
-            from unittest.mock import Mock
             client = Mock()
             verified, provenance = check_filings(client, "AMD", rows, "2026-11-04")
             self.assertEqual(verified, before)
@@ -284,6 +283,40 @@ class RefreshTest(unittest.TestCase):
         self.assertEqual(inline(*attrs, archive_url=archive).get("Assets", end="2026-09-30"), 56524.515)
         with self.assertRaises(ValueError):
             inline(*attrs, archive_url=archive.replace("120710", "120711"))
+
+    def test_independent_indexes_and_stale_detection(self):
+        url = "https://www.sec.gov/Archives/edgar/data/1297996/000110465926120710/dlr-20260930x10q.htm"
+        primary = f"""<title>Digital Realty (DLR)</title>
+        <table><tr><td>10-Q</td><td><time datetime="2026-10-30">Oct 30, 2026</time></td>
+        <td><time datetime="2026-09-30">Sep 30, 2026</time></td>
+        <td>0001104659-26-120710</td><td><a href="{url}">SEC</a></td></tr></table>"""
+        fallback = f"""<title>Digital Realty (DLR)</title>
+        <table><tr data-periodic="1"><td>10-Q</td><td>2026-10-30</td>
+        <td>2026-09-30</td><td><a href="{url}">SEC</a></td></tr></table>"""
+        expected = filing_index("DLR", fallback)
+        self.assertEqual(filing_index("DLR", primary, dataknobs=True), expected)
+        for bad in (primary.replace("1297996", "1494877"), primary.replace("-120710", "-999999"),
+                    primary.replace("2026-09-30", "2026-09-29")):
+            with self.assertRaises(ValueError):
+                filing_index("DLR", bad, dataknobs=True)
+        client = Mock()
+        client.read.side_effect = [primary, ConnectionError("offline"), fallback, primary, fallback]
+        self.assertEqual(public_index(client, "DLR", "2026-09-30"), expected)
+        self.assertEqual(client.read.call_count, 1)
+        self.assertEqual(public_index(client, "DLR", "2026-09-30"), expected)
+        self.assertEqual(client.read.call_count, 3)
+        with self.assertRaises(ValueError):
+            public_index(client, "DLR", "2026-12-31")
+
+    def test_unreachable_index_does_not_stall_other_issuers(self):
+        client = Client()
+        with patch.object(client.opener, "open", side_effect=TimeoutError()), patch("reports.common.time.sleep"):
+            with self.assertRaises(TimeoutError):
+                client.read("https://stocks-agent.dataknobs.com/sec-filings/AVGO")
+            with self.assertRaises(ConnectionError):
+                client.read("https://stocks-agent.dataknobs.com/sec-filings/DLR")
+            self.assertEqual(client.opener.open.call_count, 2)
+            self.assertEqual(client.denied, {"stocks-agent.dataknobs.com"})
 
     def test_filing_upgrade_and_quarantine(self):
         formal = copy.deepcopy(COMPANIES["AMZN"])

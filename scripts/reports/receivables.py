@@ -2,7 +2,7 @@
 import datetime as dt
 import math
 
-from .archive import archived_facts, filing_index
+from .archive import archived_facts, public_index
 from .common import require, serial
 from .edgar import INDEX, issuer_index
 from .xbrl import REVENUE, inline
@@ -50,11 +50,11 @@ def receivable_row(facts, end, filing, history):
 def check_filings(client, ticker, prior, through, expected=None):
     """Recheck the latest filed period or append consecutive new rows as one batch."""
     direct = ticker in INDEX
+    latest = max(prior)
     if direct:
         links = issuer_index(client, ticker)
     else:
-        links = filing_index(ticker, client.read("https://fundamentalfinance.com/companies/" + ticker))
-    latest = max(prior)
+        links = public_index(client, ticker, max(latest, expected or latest))
     periods = sorted(end for end, f in links.items() if latest <= end <= f["filed"] <= through)
     require(periods and periods[-1] >= (expected or latest), "no current full filing")
     updated = dict(prior)
