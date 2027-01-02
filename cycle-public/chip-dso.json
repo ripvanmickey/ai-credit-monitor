@@ -440,6 +440,7 @@
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
       "secError": "HTTP Error 403: Forbidden",
       "sourceType": "archived_ixbrl",
+      "indexUrl": "https://stocks-agent.dataknobs.com/sec-filings/NVDA",
       "filingCopy": "https://companiesmarketcap.com/nvidia/sec-reports-10q/0001045810-26-000101/",
       "latestPeriod": "2026-10-25",
       "issuerUrl": "https://investor.nvidia.com/financial-info/financial-reports/",
@@ -461,6 +462,7 @@
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm",
       "secError": "data.sec.gov unavailable this run",
       "sourceType": "archived_ixbrl",
+      "indexUrl": "https://stocks-agent.dataknobs.com/sec-filings/AVGO",
       "filingCopy": "https://companiesmarketcap.com/broadcom/sec-reports-10k/0001730168-26-000094/",
       "latestPeriod": "2026-11-01"
     },

@@ -1868,8 +1868,9 @@
       "check": {
         "date": "2027-01-02",
         "status": "ok",
-        "source": "issuer",
-        "lastSuccess": "2027-01-02"
+        "source": "mirror",
+        "lastSuccess": "2027-01-02",
+        "indexUrl": "https://stocks-agent.dataknobs.com/sec-filings/AVGO"
       },
       "maturity": {
         "asOf": "2026-11-01",
@@ -1986,7 +1987,8 @@
         "date": "2027-01-02",
         "status": "ok",
         "source": "mirror",
-        "lastSuccess": "2027-01-02"
+        "lastSuccess": "2027-01-02",
+        "indexUrl": "https://stocks-agent.dataknobs.com/sec-filings/DLR"
       },
       "maturity": {
         "asOf": "2026-09-30",
