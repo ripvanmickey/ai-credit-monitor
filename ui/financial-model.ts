@@ -5,7 +5,7 @@ type Flow = {revenue:number, ocf:number, capex:number};
 type Report = Flow & {end:string, ref:string};
 export type Issuer = {
   ticker:string, name:string, logo:string, yearEnd:number, currency:string, reports:Record<string,Filing>, ytd:Report[],
-  check:{date:string, status:string, source:string|null, lastSuccess:string|null, updated?:string},
+  check:{date:string, status:string, source:string|null, lastSuccess:string|null, updated?:string, indexUrl?:string},
   balance:{asOf:string, cash:number, currentAssets:number|null, currentLiabilities:number|null, assets:number,
     liabilities:number[], equity:number, endingCash:number|null, restricted:number[], rounding:number},
   maturity?:{asOf:string, scope:string, year:number, calendar?:boolean, amounts:number[], total:number}
@@ -59,6 +59,11 @@ export function extraInterest(c:Issuer,index:number,bps:number){
   if(!(bps>=0&&bps<=1000))throw Error('Invalid interest shock');
   return c.maturity.amounts[index]*bps/10000;
 }
+export function indexName(ticker:string,url?:string){
+  if(url==='https://stocks-agent.dataknobs.com/sec-filings/'+ticker)return 'DataKnobs';
+  if(url==='https://fundamentalfinance.com/companies/'+ticker)return 'Fundamental Finance';
+  return null;
+}
 function validSource(c:Issuer,end:string,f:Filing){
   const info=registry[c.ticker as keyof typeof registry];
   if(!info||!/^https:\/\/[^\s,"<>]+$/.test(f.url))return false;
@@ -91,6 +96,8 @@ export function verify(data:{units:string,reviewed:string,companies:Issuer[]},ex
     check(!seen.has(c.ticker)&&expected.includes(c.ticker)&&!!info&&c.yearEnd===info.yearEnd&&c.currency===info.currency,'identity');
     seen.add(c.ticker);
     const log=c.check;
+    check(log.indexUrl===undefined||(log.source==='mirror'&&'archive' in info&&
+      !!indexName(c.ticker,log.indexUrl)),'filing index');
     check(validDate(log.date)&&log.date<=today&&['ok','review','unavailable'].includes(log.status)&&
       (log.lastSuccess===null||(validDate(log.lastSuccess)&&log.lastSuccess<=log.date))&&
       (log.status==='ok'?log.lastSuccess===log.date&&['sec','issuer','mirror'].includes(log.source??''):log.source===null)&&

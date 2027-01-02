@@ -6,7 +6,7 @@ import {ChartContainer} from './components/chart';
 import {getLanguage} from './i18n';
 import {researchPath} from './navigation';
 import data from './financials.json';
-import {cashCSV,series,yearAgo,extraInterest,cashScenario,fiscal,type Issuer,type Point} from './financial-model';
+import {cashCSV,series,yearAgo,extraInterest,cashScenario,fiscal,indexName,type Issuer,type Point} from './financial-model';
 
 const companies:Issuer[]=data.companies;
 const downloadURL=researchPath('')?researchPath('/financials/cash-flows.csv?v='+data.reviewed):
@@ -59,7 +59,11 @@ function checkSource(c:Issuer){
   switch(c.check.source){
     case 'sec': return 'SEC EDGAR';
     case 'issuer': return tr('公司披露','Issuer releases','企業開示');
-    case 'mirror': return <a href={'https://fundamentalfinance.com/companies/'+c.ticker} target="_blank" rel="noopener noreferrer">Fundamental Finance<ArrowUpRight size={12}/></a>;
+    case 'mirror': {
+      const label=indexName(c.ticker,c.check.indexUrl);
+      return label?<a href={c.check.indexUrl} target="_blank" rel="noopener noreferrer">{label}<ArrowUpRight size={12}/></a>
+        :tr('申报索引','Filing index','開示索引');
+    }
     default: return '—';
   }
 }

@@ -54,7 +54,7 @@ def check_filings(client, ticker, prior, through, expected=None):
     if direct:
         links = issuer_index(client, ticker)
     else:
-        links = public_index(client, ticker, max(latest, expected or latest))
+        links, index_url = public_index(client, ticker, max(latest, expected or latest))
     periods = sorted(end for end, f in links.items() if latest <= end <= f["filed"] <= through)
     require(periods and periods[-1] >= (expected or latest), "no current full filing")
     updated = dict(prior)
@@ -75,6 +75,8 @@ def check_filings(client, ticker, prior, through, expected=None):
         else:
             updated[end] = row
     provenance = {"sourceUrl": filing["url"], "sourceType": "issuer_ixbrl" if direct else "archived_ixbrl"}
+    if not direct:
+        provenance["indexUrl"] = index_url
     if filing.get("via"):
         provenance["filingCopy"] = filing["via"]
     return updated, provenance

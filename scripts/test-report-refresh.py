@@ -7,7 +7,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import Mock, patch
 
-from reports.archive import filing_index, public_index
+from reports.archive import archive, filing_index, public_index
 from reports.common import Client, TODAY, PendingReport, fiscal, make_balance, month_end, report, safe_url, serial
 from reports.edgar import submissions
 from reports.international import softbank_index, nebius_index
@@ -119,12 +119,15 @@ class RefreshTest(unittest.TestCase):
         # The exact same TS validator runs before publication and on each change.
         saved = copy.deepcopy(DATASET)
         broken, good = saved["companies"][:2]
+        broken["check"].update(status="ok", source="mirror", lastSuccess=broken["check"]["date"],
+                               indexUrl="https://stocks-agent.dataknobs.com/sec-filings/" + broken["ticker"])
         def fake(c, *_):
             out = copy.deepcopy(c)
             if c["ticker"] == broken["ticker"]:
                 out["balance"]["cash"] = -1
                 return out, True
             if c["ticker"] == good["ticker"]:
+                out["check"].pop("indexUrl", None)
                 out["check"].update(date=TODAY, status="ok", source="issuer", lastSuccess=TODAY, updated=TODAY)
                 return out, True
             return out, False
@@ -132,6 +135,7 @@ class RefreshTest(unittest.TestCase):
             updated = refresh(saved, ENTITIES, None)
         self.assertEqual(updated["companies"][0]["balance"], broken["balance"])
         self.assertEqual(updated["companies"][0]["check"]["status"], "review")
+        self.assertNotIn("indexUrl", updated["companies"][0]["check"])
         self.assertEqual(updated["companies"][1]["check"]["updated"], TODAY)
 
     def test_calendar_and_reconciliations(self):
@@ -301,12 +305,24 @@ class RefreshTest(unittest.TestCase):
                 filing_index("DLR", bad, dataknobs=True)
         client = Mock()
         client.read.side_effect = [primary, ConnectionError("offline"), fallback, primary, fallback]
-        self.assertEqual(public_index(client, "DLR", "2026-09-30"), expected)
+        first = "https://stocks-agent.dataknobs.com/sec-filings/DLR"
+        second = "https://fundamentalfinance.com/companies/DLR"
+        self.assertEqual(public_index(client, "DLR", "2026-09-30"), (expected, first))
         self.assertEqual(client.read.call_count, 1)
-        self.assertEqual(public_index(client, "DLR", "2026-09-30"), expected)
+        self.assertEqual(public_index(client, "DLR", "2026-09-30"), (expected, second))
         self.assertEqual(client.read.call_count, 3)
         with self.assertRaises(ValueError):
             public_index(client, "DLR", "2026-12-31")
+        saved = {"ticker": "DLR", "ytd": [{"end": "2026-09-30"}],
+                 "reports": {"2026-09-30": {"form": "10-Q"}}}
+        client.read.side_effect = [primary, ConnectionError("offline"), fallback]
+        for url in [first, second]:
+            saved, updated = refresh_one(saved, client, providers=[("mirror", archive)])
+            self.assertFalse(updated)
+            self.assertEqual(saved["check"]["indexUrl"], url)
+        saved, _ = refresh_one(saved, client, providers=[("mirror", blocked)])
+        self.assertNotIn("indexUrl", saved["check"])
+        self.assertEqual(saved["check"]["status"], "unavailable")
 
     def test_unreachable_index_does_not_stall_other_issuers(self):
         client = Client()

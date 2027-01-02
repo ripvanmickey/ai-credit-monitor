@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { cashCSV, cashScenario, extraInterest, fiscal, quarter, series, verify, yearAgo } from '../ui/financial-model.ts';
+import { cashCSV, cashScenario, extraInterest, fiscal, indexName, quarter, series, verify, yearAgo } from '../ui/financial-model.ts';
 import data from '../ui/financials.json' with {type:'json'};
 import worker from '../dist/server/index.js';
 
 verify(data);
+assert.equal(indexName('DLR','https://stocks-agent.dataknobs.com/sec-filings/DLR'),'DataKnobs');
+assert.equal(indexName('DLR','https://fundamentalfinance.com/companies/DLR'),'Fundamental Finance');
+assert.equal(indexName('AVGO','https://stocks-agent.dataknobs.com/sec-filings/DLR'),null);
+assert.equal(indexName('DLR'),null);
 const find=id=>data.companies.find(c=>c.ticker===id);
 const point=(id,end,ttm=false)=>series(find(id),ttm).find(r=>r.end===end);
 const ms=point('MSFT','2026-09-30',true);
@@ -47,6 +51,7 @@ for(const company of data.companies){
 for(const corrupt of [
   c=>c.balance.cash=-1,c=>c.balance.equity++,c=>c.maturity.total++,
   c=>c.currency='JPY',c=>c.ticker='FAKE',c=>c.check.status='wrong',
+  c=>c.check.indexUrl='https://example.com/companies/'+c.ticker,
   c=>c.reports[c.ytd.at(-1).ref].url='https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm',
   c=>c.ytd.splice(2,1),c=>c.ytd[3].capex=-1,c=>c.ytd[3].ocf=null,
   c=>c.reports[c.ytd.at(-1).ref].url='https://example.com/fake',
@@ -133,6 +138,7 @@ for(const c of data.companies){
   const status=log.find(entry=>entry.ticker===c.ticker);
   assert.equal(status.periodEnd,c.ytd.at(-1).end);
   assert.equal(status.report.url,c.reports[status.periodEnd].url);
+  assert.equal(status.indexUrl,c.check.indexUrl);
   assert.equal(series(c,true).at(-1).end,status.periodEnd);
   assert((await readFile('dist/pages/cycle/logo-'+c.logo+'.png')).length>100);
 }

@@ -76,6 +76,7 @@ def refresh_one(saved, client, today=TODAY, providers=None):
     result = copy.deepcopy(saved)
     last = saved.get("check", {}).get("lastSuccess")
     source = None
+    index_url = None
     reason = "unavailable"
     changed = False
     newest = serial(saved["ytd"][-1]["end"])
@@ -87,7 +88,8 @@ def refresh_one(saved, client, today=TODAY, providers=None):
         try:
             draft = copy.deepcopy(result)
             updated = False
-            for candidate in provider(client, draft):
+            candidates = provider(client, draft)
+            for candidate in candidates:
                 # An earnings bulletin can precede its 10-Q/10-K. Never
                 # replace a confirmed filing with a less precise bulletin.
                 if candidate["flow"]["end"] < draft["ytd"][-1]["end"]:
@@ -96,6 +98,7 @@ def refresh_one(saved, client, today=TODAY, providers=None):
                 updated |= apply_report(draft, candidate)
             if source is None or updated:
                 result, source = draft, name
+                index_url = getattr(candidates, "index_url", None)
                 changed |= updated
             if name == "sec" and updated:
                 break
@@ -115,6 +118,8 @@ def refresh_one(saved, client, today=TODAY, providers=None):
         result, changed, source, reason = copy.deepcopy(saved), False, None, "review"
     check = dict(date=today, status="ok" if source else reason, source=source,
                  lastSuccess=today if source else last)
+    if source == "mirror" and index_url:
+        check["indexUrl"] = index_url
     if changed:
         check["updated"] = today
     elif saved.get("check", {}).get("updated"):
@@ -152,6 +157,7 @@ def refresh(data, entities, client, today=TODAY):
                       " ".join(warning.split())[:350])
                 result["reviewed"] = version
                 rejected = copy.deepcopy(company)
+                rejected["check"].pop("indexUrl", None)
                 rejected["check"].update(date=today, status="review", source=None)
                 result["companies"][i] = rejected
     return result

@@ -1,5 +1,7 @@
 """Read a complete public copy of a named SEC filing, never a rounded summary."""
 import re
+from collections.abc import Iterable
+from dataclasses import dataclass
 
 from lxml.etree import ParserError
 
@@ -37,16 +39,18 @@ def filing_index(ticker, raw, *, dataknobs=False):
 def public_index(client, ticker, minimum):
     """Use an independent index when one is unavailable or lags the saved statements."""
     try:
-        raw = client.read("https://stocks-agent.dataknobs.com/sec-filings/" + ticker)
+        url = "https://stocks-agent.dataknobs.com/sec-filings/" + ticker
+        raw = client.read(url)
         links = filing_index(ticker, raw, dataknobs=True)
         require(max(links) >= minimum, "stale filing index")
-        return links
+        return links, url
     except (OSError, ValueError, IndexError, ParserError) as error:
         print(f"{ticker} DataKnobs index: {str(error)[:120]}", flush=True)
-    raw = client.read("https://fundamentalfinance.com/companies/" + ticker)
+    url = "https://fundamentalfinance.com/companies/" + ticker
+    raw = client.read(url)
     links = filing_index(ticker, raw)
     require(max(links) >= minimum, "stale filing index")
-    return links
+    return links, url
 
 
 def archived_facts(client, ticker, end, filing):
@@ -59,10 +63,20 @@ def archived_facts(client, ticker, end, filing):
     return inline(raw, ticker, end, filing["form"], archive_url=url, filed=filing["filed"])
 
 
+@dataclass
+class ArchivedReports:
+    """Retain the index consulted even when there is no new document to import."""
+    index_url: str
+    reports: Iterable
+
+    def __iter__(self):
+        return iter(self.reports)
+
+
 def archive(client, company):
     ticker = company["ticker"]
-    links = public_index(client, ticker, company["ytd"][-1]["end"])
+    links, url = public_index(client, ticker, company["ytd"][-1]["end"])
 
     def fetch(end, filing):
         return archived_facts(client, ticker, end, filing)
-    yield from from_issuer_docs(links, company, fetch)
+    return ArchivedReports(url, from_issuer_docs(links, company, fetch))
