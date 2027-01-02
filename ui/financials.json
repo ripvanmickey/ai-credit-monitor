@@ -177,10 +177,10 @@
       },
       "currency": "USD",
       "check": {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "status": "ok",
         "source": "issuer",
-        "lastSuccess": "2027-01-01"
+        "lastSuccess": "2027-01-02"
       }
     },
     {
@@ -353,10 +353,10 @@
       },
       "currency": "USD",
       "check": {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "status": "ok",
         "source": "issuer",
-        "lastSuccess": "2027-01-01"
+        "lastSuccess": "2027-01-02"
       }
     },
     {
@@ -534,10 +534,10 @@
       },
       "currency": "USD",
       "check": {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "status": "ok",
         "source": "issuer",
-        "lastSuccess": "2027-01-01"
+        "lastSuccess": "2027-01-02"
       }
     },
     {
@@ -713,10 +713,10 @@
       },
       "currency": "USD",
       "check": {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "status": "ok",
         "source": "issuer",
-        "lastSuccess": "2027-01-01"
+        "lastSuccess": "2027-01-02"
       }
     },
     {
@@ -897,10 +897,10 @@
       },
       "currency": "USD",
       "check": {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "status": "ok",
         "source": "issuer",
-        "lastSuccess": "2027-01-01"
+        "lastSuccess": "2027-01-02"
       }
     },
     {
@@ -1057,10 +1057,10 @@
       },
       "currency": "USD",
       "check": {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "status": "ok",
         "source": "issuer",
-        "lastSuccess": "2027-01-01"
+        "lastSuccess": "2027-01-02"
       }
     },
     {
@@ -1224,10 +1224,10 @@
         "rounding": 0
       },
       "check": {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "status": "ok",
         "source": "issuer",
-        "lastSuccess": "2027-01-01"
+        "lastSuccess": "2027-01-02"
       },
       "maturity": {
         "asOf": "2025-12-27",
@@ -1405,10 +1405,10 @@
         "rounding": 0
       },
       "check": {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "status": "ok",
         "source": "issuer",
-        "lastSuccess": "2027-01-01"
+        "lastSuccess": "2027-01-02"
       },
       "maturity": {
         "asOf": "2025-12-27",
@@ -1586,10 +1586,10 @@
         "rounding": 0
       },
       "check": {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "status": "ok",
         "source": "issuer",
-        "lastSuccess": "2027-01-01"
+        "lastSuccess": "2027-01-02"
       },
       "maturity": {
         "asOf": "2026-09-30",
@@ -1739,10 +1739,10 @@
         "rounding": 0
       },
       "check": {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "status": "ok",
         "source": "issuer",
-        "lastSuccess": "2027-01-01"
+        "lastSuccess": "2027-01-02"
       },
       "maturity": {
         "asOf": "2026-10-25",
@@ -1866,10 +1866,10 @@
         "rounding": 0
       },
       "check": {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "status": "ok",
         "source": "issuer",
-        "lastSuccess": "2027-01-01"
+        "lastSuccess": "2027-01-02"
       },
       "maturity": {
         "asOf": "2026-11-01",
@@ -1983,10 +1983,10 @@
         "rounding": 0
       },
       "check": {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "status": "ok",
         "source": "mirror",
-        "lastSuccess": "2027-01-01"
+        "lastSuccess": "2027-01-02"
       },
       "maturity": {
         "asOf": "2026-09-30",
@@ -2095,10 +2095,10 @@
         "rounding": 0
       },
       "check": {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "status": "ok",
         "source": "issuer",
-        "lastSuccess": "2027-01-01"
+        "lastSuccess": "2027-01-02"
       },
       "maturity": {
         "asOf": "2026-09-30",
@@ -2231,10 +2231,10 @@
         "rounding": 0
       },
       "check": {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "status": "ok",
         "source": "issuer",
-        "lastSuccess": "2027-01-01"
+        "lastSuccess": "2027-01-02"
       },
       "maturity": {
         "asOf": "2026-09-30",
@@ -2396,10 +2396,10 @@
         "rounding": 0
       },
       "check": {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "status": "ok",
         "source": "issuer",
-        "lastSuccess": "2027-01-01"
+        "lastSuccess": "2027-01-02"
       }
     },
     {
@@ -2505,10 +2505,10 @@
         "rounding": 0
       },
       "check": {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "status": "ok",
         "source": "issuer",
-        "lastSuccess": "2027-01-01"
+        "lastSuccess": "2027-01-02"
       }
     }
   ]
