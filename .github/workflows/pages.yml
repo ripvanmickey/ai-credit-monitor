@@ -75,8 +75,9 @@ jobs:
           "$py" -m pip install --disable-pip-version-check --only-binary=:all: --no-deps -r scripts/requirements-financials.txt
           "$py" scripts/test-report-refresh.py
           "$py" scripts/refresh-financials.py
-          if ! git diff --quiet -- ui/financials.json; then
-            git add ui/financials.json
+          "$py" scripts/refresh-chip-financials.py
+          if ! git diff --quiet -- ui/financials.json cycle-public/chip-dso.json; then
+            git add ui/financials.json cycle-public/chip-dso.json
             git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Update monitored financial statements and disclosure checks"
             git push origin HEAD:main
             echo 'changed=true' >> "$GITHUB_OUTPUT"
@@ -135,15 +136,6 @@ jobs:
           git add -f .github/close-snapshot.json
           if ! git diff --cached --quiet; then
             git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Check DTCC credit disclosures for all monitored issuers"
-            git push origin HEAD:main
-          fi
-      - name: Refresh chip financial disclosures
-        if: steps.publish.outputs.ready == 'true' && (steps.refresh.outcome == 'success' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[refresh-financials]')))
-        run: |
-          python3 scripts/refresh-chip-financials.py
-          git add -f cycle-public/chip-dso.json
-          if ! git diff --cached --quiet; then
-            git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Save chip financial disclosure checks"
             git push origin HEAD:main
           fi
       - name: Apply saved data and calculate closing signals

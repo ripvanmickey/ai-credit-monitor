@@ -39,6 +39,12 @@
 - 债务到期表单独标注范围和报告日。仅在识别出完整分档、尾期和独立合计且校验通过时自动更新，否则保留上次核实的表和日期。首期可能仅含财年剩余时间。亚马逊本息合计不做本金再融资模拟。没有完整表时省略试算。新融资、偿还和汇率变动不会回填到旧表。模拟值不参与风险评分。
 - 自动采集只更新通过检查的公司。出现异常时可查 Actions 日志和原文件，重点核对币种、累计期间、重述及表格结构。更正解析规则后先运行离线测试和联网回放。
 
+## 芯片公司应收账款
+
+[周期监测](https://ripvanmickey.github.io/ai-credit-monitor/cycle/#chip-dso)沿用原有的 NVDA、AMD、AVGO、INTC 和 MRVL 五家公司。Marvell 仅在此处作为同行。主面板的 16 家监测名单保持不变。
+
+SEC Company Facts 无法访问或落后时，改用完整报告的合并 XBRL。AMD、英特尔和 [Marvell](https://investor.marvell.com/sec-filings/quarterly-reports) 从公司投资者关系网站核对，英伟达和博通从归档的申报文件核对。取最近一次核实的期末应收作为下季期初余额，按真实季度天数计算平均及期末两种 DSO。仅有全年收入时减去连续的前三季收入。损益表、应收余额或期间有冲突时保留历史值并显示复核提示。公司直接披露的 DSO 仍单独记录。
+
 ## 本地验证
 
 按仓库 README 准备源码和依赖，使用 Node 24、Python 3.12。在仓库根目录执行。回放只在内存中撤掉每家公司最后一期，重新联网采集，并对照收入、经营现金流、资本开支和期末现金。若源站已发布更新的季度，应先运行刷新再回放。
@@ -49,6 +55,7 @@ python3 -m venv /tmp/credit-reports
 python -m pip install -r scripts/requirements-financials.txt
 python scripts/test-report-refresh.py
 python scripts/refresh-financials.py
+python scripts/refresh-chip-financials.py
 python scripts/replay-financials.py
 node scripts/close-snapshot.mjs apply
 node scripts/build-pages.mjs

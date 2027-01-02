@@ -14,6 +14,7 @@ INDEX = {
     "AMD": "https://ir.amd.com/financial-information/sec-filings?form_type=",
     "EQIX": "https://investor.equinix.com/sec-filings/",
     "IREN": "https://iren.com/investors/sec-filings",
+    "MRVL": "https://investor.marvell.com/sec-filings/",
 }
 
 
@@ -95,8 +96,7 @@ def iren_index(raw):
     return links
 
 
-def issuer(client, company):
-    ticker = company["ticker"]
+def issuer_index(client, ticker):
     base = INDEX[ticker]
     if ticker == "IREN":
         links = iren_index(client.read(base))
@@ -104,6 +104,12 @@ def issuer(client, company):
         links = {}
         for suffix in (("10-Q", "10-K") if ticker == "AMD" else ("quarterly-reports", "annual-reports")):
             links.update(table_index(ticker, client.read(base + suffix)))
+    return links
+
+
+def issuer(client, company):
+    ticker = company["ticker"]
+    links = issuer_index(client, ticker)
 
     def fetch(end, filing):
         if ticker == "IREN":

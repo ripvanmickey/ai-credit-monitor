@@ -27,16 +27,20 @@ def filing_index(ticker, raw):
     return links
 
 
+def archived_facts(client, ticker, end, filing):
+    slug = REGISTRY[ticker]["archive"]
+    kind = filing["form"].replace("-", "").lower()
+    url = f"https://companiesmarketcap.com/{slug}/sec-reports-{kind}/{filing['accession']}/"
+    raw, final = client.get(url)
+    require(final == url, "unexpected archive URL")
+    filing["via"] = url
+    return inline(raw, ticker, end, filing["form"], archive_url=url, filed=filing["filed"])
+
+
 def archive(client, company):
     ticker = company["ticker"]
-    slug = REGISTRY[ticker]["archive"]
     links = filing_index(ticker, client.read("https://fundamentalfinance.com/companies/" + ticker))
 
     def fetch(end, filing):
-        kind = filing["form"].replace("-", "").lower()
-        url = f"https://companiesmarketcap.com/{slug}/sec-reports-{kind}/{filing['accession']}/"
-        raw, final = client.get(url)
-        require(final == url, "unexpected archive URL")
-        filing["via"] = url
-        return inline(raw, ticker, end, filing["form"], archive_url=url, filed=filing["filed"])
+        return archived_facts(client, ticker, end, filing)
     yield from from_issuer_docs(links, company, fetch)

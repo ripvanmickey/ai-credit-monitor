@@ -12,7 +12,7 @@ from .archive import archive
 from .releases import releases
 
 DATA = Path("ui/financials.json")
-SOURCES = {**{t: releases for t in CIKS}, **{t: issuer for t in INDEX},
+SOURCES = {**{t: releases for t in CIKS}, **{t: issuer for t in INDEX if t in CIKS},
            "SFTBY": international, "NBIS": international, "DLR": archive}
 FORMAL = {"10-Q", "10-K"}
 

@@ -8,6 +8,8 @@ from lxml import html
 
 from .common import CIKS, PendingReport, ReviewRequired, amount, fiscal, iso, make_balance, report, require, serial
 
+# Marvell is a peer in the existing chip DSO chart only, outside the 16-name watchlist.
+INLINE_CIKS = {**CIKS, "MRVL": 1835632}
 PPE = "PaymentsToAcquirePropertyPlantAndEquipment"
 CAPEX = {
     # Explicitly disjoint cash rows. Do not add real estate acquisitions to DLR improvements.
@@ -147,7 +149,7 @@ def inline(raw, ticker, end, form, *, archive_url=None, filed=None):
               for e in doc.iter(ix + "nonnumeric")}
     issuers = {int(e.text_content().strip()) for e in doc.iter(ix + "nonnumeric")
                if e.get("name") == "dei:EntityCentralIndexKey" and e.text_content().strip().isdigit()}
-    require(CIKS[ticker] in issuers and
+    require(INLINE_CIKS[ticker] in issuers and
             labels["DocumentType"] == form and iso(labels["DocumentPeriodEndDate"]) == end,
             "XBRL document identity")
     units = {e.get("id") for e in doc.iter(x + "unit")
@@ -158,7 +160,7 @@ def inline(raw, ticker, end, form, *, archive_url=None, filed=None):
             continue
         fields = {e.tag.split(":")[-1]: (e.text or "").strip() for e in context.iter()
                   if isinstance(e.tag, str)}
-        if fields.get("identifier", "").lstrip("0") != str(CIKS[ticker]):
+        if fields.get("identifier", "").lstrip("0") != str(INLINE_CIKS[ticker]):
             continue
         periods[context.get("id")] = (fields.get("startdate"), fields.get("enddate") or fields.get("instant"))
     facts = Facts()

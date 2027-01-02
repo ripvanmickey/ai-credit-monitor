@@ -285,5 +285,25 @@
   "同规格12月1日日线已通过完整OHLC及11月30日重叠值核验；来源仍滞后于目标收盘日。 DTCC已补齐至12月3日的94/94份文件；成交样本单列。": {
     "en": "The Dec 1 daily row passed full OHLC and Nov 30 overlap checks; the source still lags the target close. All 94/94 DTCC files through Dec 3 are available; trade samples are kept separate.",
     "ja": "12月1日の日次値はOHLC全項目と11月30日の重複値を照合済みですが、対象終値日より遅延しています。 12月3日までのDTCCファイル94/94件を取得済みです。取引サンプルは別表示します。"
+  },
+  "两种口径的结论不同": {
+    "en": "DSO signals differ by method",
+    "ja": "算出方法により判定が異なる"
+  },
+  "两种口径均拉长": {
+    "en": "DSO rose under both methods",
+    "ja": "両方式で回収日数が長期化"
+  },
+  "两种口径均缩短": {
+    "en": "DSO fell under both methods",
+    "ja": "両方式で回収日数が短縮"
+  },
+  "两种口径均大致持平": {
+    "en": "DSO was stable under both methods",
+    "ja": "両方式でほぼ横ばい"
+  },
+  "财报检查未完成，沿用上次核实数据": {
+    "en": "Check incomplete. Last verified figures shown",
+    "ja": "確認未完了のため、前回の確認済みデータを表示"
   }
 }

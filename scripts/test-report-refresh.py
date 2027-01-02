@@ -11,6 +11,7 @@ from reports.archive import filing_index
 from reports.common import TODAY, PendingReport, fiscal, make_balance, month_end, report, safe_url, serial
 from reports.edgar import submissions
 from reports.international import softbank_index, nebius_index
+from reports.receivables import receivable_row, check_filings
 from reports.refresh import DATA, SOURCES, apply_report, match_universe, refresh, refresh_one
 from reports.releases import parse_html, quarterly_pdfs, spacex, table_statement
 from reports.xbrl import Facts, company_facts, inline, from_issuer_docs
@@ -208,6 +209,55 @@ class RefreshTest(unittest.TestCase):
         f.add("DebtInstrumentCarryingAmount", None, end, 21_000_000)
         self.assertEqual(f.maturity("IREN", end, 6)["year"], 2027)
         self.assertEqual(f.maturity("IREN", end, 6)["amounts"], [1, 2, 3, 4, 5, 6])
+
+    def test_chip_receivables_year_end(self):
+        # A full year with a 53rd week. Use the opening date to measure Q4.
+        history = [
+            {"start": start, "asOf": end, "closingAR": 150, "revenue": 300,
+             "sourceUrls": ["https://www.sec.gov/report.htm"], "publishedAt": "2026-08-20"}
+            for start, end in [("2025-10-27", "2026-01-25"), ("2026-01-26", "2026-04-26"),
+                               ("2026-04-27", "2026-07-26")]]
+        end = "2026-11-01"
+        filing = dict(form="10-K", filed="2026-12-01", url="https://www.sec.gov/annual.htm")
+        facts = Facts()
+        facts.add("Revenues", "2025-10-27", end, 1_300_000_000)
+        facts.add("AccountsReceivableNetCurrent", None, end, 250_000_000)
+        latest = receivable_row(facts, end, filing, history)
+        self.assertTrue(latest["derivedRevenue"])
+        self.assertEqual((latest["days"], latest["revenue"], latest["dso"], latest["endDso"]),
+                         (98, 400, 49, 61.25))
+        self.assertNotIn("issuerDso", latest)
+        with self.assertRaises(ValueError):
+            receivable_row(facts, end, filing, history[:-1])
+        with self.assertRaises(ValueError):
+            receivable_row(facts, end, dict(filing, form="10-K/A"), history)
+
+    def test_dso_preserves_issuer_kpi_and_old_values(self):
+        current = "2026-09-26"
+        rows = {"2026-06-27": dict(closingAR=50, asOf="2026-06-27", publishedAt="2026-08-05",
+                                   sourceUrls=["https://ir.amd.com/q2.htm"]),
+                current: dict(closingAR=100, days=91, openingAR=50, revenue=150, issuerDso=67)}
+        before = copy.deepcopy(rows)
+        tags = Facts()
+        tags.add("Revenues", "2026-06-28", current, 150_000_000)
+        tags.add("AccountsReceivableNetCurrent", None, current, 100_000_000)
+        idx = {current: dict(form="10-Q", filed="2026-11-04", url="https://ir.amd.com/q3.htm")}
+        with patch("reports.receivables.issuer_index", return_value=idx), \
+             patch("reports.receivables.inline", return_value=tags):
+            from unittest.mock import Mock
+            client = Mock()
+            verified, provenance = check_filings(client, "AMD", rows, "2026-11-04")
+            self.assertEqual(verified, before)
+            self.assertEqual(provenance["sourceType"], "issuer_ixbrl")
+            with self.assertRaises(ValueError):
+                check_filings(client, "AMD", rows, "2026-11-01")
+            updated, _ = check_filings(client, "AMD", {"2026-06-27": rows["2026-06-27"]}, "2026-11-04")
+            self.assertEqual(updated[current]["dso"], 45.5)
+            self.assertNotIn("issuerDso", updated[current])
+            tags.add("AccountsReceivableNetCurrent", None, current, 101_000_000)
+            with self.assertRaises(ValueError):
+                check_filings(client, "AMD", rows, "2026-11-04")
+            self.assertEqual(rows, before)
 
     def test_archive_identity_form_and_precision(self):
         url = "https://www.sec.gov/Archives/edgar/data/1297996/000110465926120710/dlr-20260930x10q.htm"

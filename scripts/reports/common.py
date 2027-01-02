@@ -19,7 +19,7 @@ CONTACT = os.environ.get("SEC_USER_AGENT") or (
 REGISTRY = json.loads((Path(__file__).resolve().parents[2] / "ui/financial-sources.json").read_text())
 CIKS = {key: entry["cik"] for key, entry in REGISTRY.items() if entry["cik"]}
 ALLOWED = {
-    "www.sec.gov", "data.sec.gov", "www.intc.com", "ir.amd.com",
+    "www.sec.gov", "data.sec.gov", "www.intc.com", "ir.amd.com", "investor.marvell.com",
     "investor.equinix.com", "iren.com", "clientapi.gcs-web.com",
     "group.softbank", "nebius.com", "assets.nebius.com",
     "aka.ms", "www.microsoft.com", "nvidianews.nvidia.com",

@@ -1,5 +1,7 @@
 (async()=>{const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=(n,d=1)=>n.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});const movement=v=>{const r=Number(v.toFixed(1));return (r>0?'↑ +':r<0?'↓ ':'→ ')+fmt(r);};let data;try{const r=await fetch('/cycle/chip-dso.json');if(!r.ok)throw Error();data=await r.json();}catch{$('#chip-dso-chart').textContent='应收历史暂时读取失败，请刷新重试。';return;}
- const checkedLabel=document.querySelector('#chip-dso .section-head small');if(checkedLabel)checkedLabel.textContent='最近四个已披露季度 · 最近检查：'+data.checkedAt;
+ const reviews=new Map((data.financialChecks??[]).map(v=>[v.entityId,v]));
+ const checked=data.companies.filter(c=>reviews.get(c.id)?.status==='ok').length;
+ const checkedLabel=document.querySelector('#chip-dso .section-head small');if(checkedLabel)checkedLabel.textContent='最近四个已披露季度 · 最近检查：'+data.checkedAt+(reviews.size?' · '+checked+'/'+data.companies.length:'');
  const render=()=>{const end=$('#chip-dso-method').value==='end',key=end?'endDso':'dso',series=data.companies.map(c=>({...c,rows:c.rows.slice(-4),color:companyChartColor(c.id)}));
  const chart=$('#chip-dso-chart');
  const legend='<div class="research-metrics">'+series.map(c=>{const r=c.rows.at(-1);return '<span><i style="display:inline-block;width:16px;border-top:3px solid '+c.color+';margin-right:6px"></i>'+esc(c.name)+' · '+fmt(r[key])+'天<small>截至 '+r.asOf+'</small></span>';}).join('')+'</div>';
@@ -20,7 +22,20 @@
  svg.style.cursor='crosshair';svg.setAttribute('tabindex','0');svg.setAttribute('aria-label','五家公司DSO历史对比，移动鼠标或使用左右方向键查看各家公司数值与日期');svg.onpointermove=e=>{const r=svg.getBoundingClientRect(),v=(e.clientX-r.left)/r.width*W;if(v<L||v>W-R){hide();return;}const t=from+(v-L)/(W-L-R)*(to-from);active=dates.reduce((best,d,i)=>Math.abs(Date.parse(d)-t)<Math.abs(Date.parse(dates[best])-t)?i:best,0);show(dates[active],e.clientX,e.clientY);};svg.onpointerleave=hide;svg.onblur=hide;svg.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Escape'].includes(e.key))return;e.preventDefault();if(e.key==='Escape'){hide();return;}active=Math.max(0,Math.min(dates.length-1,active+(e.key==='ArrowRight'?1:-1)));const r=svg.getBoundingClientRect();show(dates[active],r.left+r.width/2,r.top+40);};
  }
  const changes=series.map(c=>{const a=c.rows.at(-2),b=c.rows.at(-1);return {...c,latest:b,delta:b[key]-a[key],revenueGrowth:(b.revenue/a.revenue-1)*100,arGrowth:(b.closingAR/a.closingAR-1)*100};}),up=changes.filter(c=>c.delta>1),down=changes.filter(c=>c.delta< -1);
- $('#chip-dso-summary').innerHTML='<h3>'+up.length+'家回款天数拉长，'+down.length+'家缩短，'+(5-up.length-down.length)+'家大致持平</h3><p>按各家公司最新两季的'+(end?'期末余额':'平均应收')+'口径比较（变化超过±1天区分方向）。'+(up.length>=3?'多数公司回款占用上升，需结合付款条款与现金流继续验证。':up.length?'回款压力存在分化，不能把单家公司的变化推为全行业恶化。':'当前样本没有出现普遍回款天数拉长。')+'</p><p>'+changes.map(c=>esc(c.name)+' '+fmt(c.latest[key])+'天，环比'+movement(c.delta)+'天').join('；')+'。</p><p>敏感性核对：Marvell最新一季平均应收DSO下降，但期末口径从70.4天升至73.7天，改善结论依赖口径；应继续观察后续季度回款。英伟达与AMD两种口径均上升，值得优先跟踪。</p><small class="info-note">DSO是基于财报计算的收入／应收比例，不是合同约定账期，也不是坏账率。收入增长、季度末出货、应收转让、业务结构或并购均会影响结果。各公司季度截止日不同，不计算跨公司平均DSO；公司整体数据不等同于AI芯片业务。</small>';
+ // Group changes from the same two quarters, independent of the selected chart method.
+ const groups=new Map();
+ const direction=d=>d>1?1:d< -1?-1:0;
+ for(const c of series){
+   const [prev,last]=c.rows.slice(-2);
+   const avg=direction(last.dso-prev.dso),closing=direction(last.endDso-prev.endDso);
+   const label=avg!==closing?'两种口径的结论不同':avg>0?'两种口径均拉长':avg<0?'两种口径均缩短':'两种口径均大致持平';
+   if(!groups.has(label))groups.set(label,[]);
+   groups.get(label).push(c.id);
+ }
+ const comparison=Array.from(groups,([label,ids])=>'<span>'+label+'</span> '+ids.map(esc).join(' / ')).join(' · ');
+ const reviewList=series.filter(c=>reviews.size&&reviews.get(c.id)?.status!=='ok').map(c=>esc(c.id));
+ const caution=reviewList.length?'<p><span>财报检查未完成，沿用上次核实数据</span> · '+reviewList.join(' / ')+'</p>':'';
+ $('#chip-dso-summary').innerHTML=caution+'<h3>'+up.length+'家回款天数拉长，'+down.length+'家缩短，'+(series.length-up.length-down.length)+'家大致持平</h3><p>按各家公司最新两季的'+(end?'期末余额':'平均应收')+'口径比较（变化超过±1天区分方向）。'+(up.length>=3?'多数公司回款占用上升，需结合付款条款与现金流继续验证。':up.length?'回款压力存在分化，不能把单家公司的变化推为全行业恶化。':'当前样本没有出现普遍回款天数拉长。')+'</p><p>'+changes.map(c=>esc(c.name)+' '+fmt(c.latest[key])+'天，环比'+movement(c.delta)+'天').join('；')+'。</p><p>'+comparison+'</p><small class="info-note">DSO是基于财报计算的收入／应收比例，不是合同约定账期，也不是坏账率。收入增长、季度末出货、应收转让、业务结构或并购均会影响结果。各公司季度截止日不同，不计算跨公司平均DSO；公司整体数据不等同于AI芯片业务。</small>';
  $('#chip-dso-latest').innerHTML=changes.map(c=>'<tr><td>'+orderCompanyIdentity(c.id,c.name,c.id)+'</td><td>'+c.latest.asOf+'<small>披露／可用 '+c.latest.publishedAt+'</small></td><td>'+fmt(c.latest[key])+'天</td><td>'+movement(c.delta)+'天</td><td>'+movement(c.arGrowth)+'%</td><td>'+movement(c.revenueGrowth)+'%</td><td>'+esc(c.delta>1?'应收占用拉长，核对出货与条款':c.delta< -1?'周转天数缩短，尚无拉长迹象':'周转大致稳定')+'</td></tr>').join('');
  $('#chip-dso-raw').innerHTML=series.flatMap(c=>c.rows.map(r=>'<tr><td>'+esc(c.name)+'</td><td>'+r.start+' → '+r.asOf+'<small>'+r.days+'天</small></td><td>'+fmt(r.openingAR)+'</td><td>'+fmt(r.closingAR)+'</td><td>'+fmt(r.revenue)+(r.derivedRevenue?'<small>全年减前三季所得第四季</small>':'')+'</td><td>'+fmt(r.dso)+'</td><td>'+fmt(r.endDso)+'</td><td>'+r.sourceUrls.map((u,i)=>'<a target="_blank" rel="noopener" href="'+esc(u)+'">财报'+(i+1)+' ↗</a>').join(' · ')+'</td></tr>')) .join('');
  };$('#chip-dso-method').onchange=render;render();})();
