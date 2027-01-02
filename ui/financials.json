@@ -1867,8 +1867,8 @@
       },
       "check": {
         "date": "2027-01-02",
-        "status": "unavailable",
-        "source": null,
+        "status": "ok",
+        "source": "issuer",
         "lastSuccess": "2027-01-02"
       },
       "maturity": {
@@ -1984,8 +1984,8 @@
       },
       "check": {
         "date": "2027-01-02",
-        "status": "unavailable",
-        "source": null,
+        "status": "ok",
+        "source": "mirror",
         "lastSuccess": "2027-01-02"
       },
       "maturity": {

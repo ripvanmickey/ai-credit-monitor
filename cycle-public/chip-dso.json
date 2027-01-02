@@ -436,10 +436,11 @@
     {
       "entityId": "NVDA",
       "checkedAt": "2027-01-02",
-      "status": "partial",
-      "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
-      "error": "HTTP Error 403: Forbidden",
-      "filingError": "<urlopen error [Errno 101] Network is unreachable>",
+      "status": "ok",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+      "secError": "HTTP Error 403: Forbidden",
+      "sourceType": "archived_ixbrl",
+      "filingCopy": "https://companiesmarketcap.com/nvidia/sec-reports-10q/0001045810-26-000101/",
       "latestPeriod": "2026-10-25",
       "issuerUrl": "https://investor.nvidia.com/financial-info/financial-reports/",
       "issuerLatestPeriod": "2026-10-25"
@@ -456,10 +457,11 @@
     {
       "entityId": "AVGO",
       "checkedAt": "2027-01-02",
-      "status": "partial",
-      "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json",
-      "error": "data.sec.gov unavailable this run",
-      "filingError": "<urlopen error [Errno 101] Network is unreachable>",
+      "status": "ok",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm",
+      "secError": "data.sec.gov unavailable this run",
+      "sourceType": "archived_ixbrl",
+      "filingCopy": "https://companiesmarketcap.com/broadcom/sec-reports-10k/0001730168-26-000094/",
       "latestPeriod": "2026-11-01"
     },
     {
